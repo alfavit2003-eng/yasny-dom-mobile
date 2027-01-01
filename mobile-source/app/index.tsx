@@ -58,10 +58,34 @@ const HIDE_NATIVE_DOWNLOAD = `
         'body.yd-native-app #page-account .account-action.logout-action{background:rgba(255,120,120,.1)!important;color:#ffd9d4!important;border-color:rgba(255,160,150,.22)!important}',
         'body.yd-native-app #page-account #clientPanel>article.card{margin-top:10px!important;border-radius:20px!important;padding:16px!important}',
         '@media(max-width:380px){body.yd-native-app #page-home>.hero{padding:18px!important;border-radius:23px!important}body.yd-native-app #page-home>.hero .stats{gap:5px!important}body.yd-native-app #page-home>.hero .stats span{padding:8px 6px!important;font-size:9px!important}body.yd-native-app #page-home>.hero .stats b{font-size:13px!important}body.yd-native-app #page-account #accountHeading{min-height:calc(100dvh - 180px)!important;padding:22px 18px!important;border-radius:24px!important}body.yd-native-app #page-account .account-action{min-height:54px!important;padding:10px!important;font-size:12px!important}}'
+        'body.yd-native-app{background:#f5f8f5!important;color:#19352b!important}',
+        'body.yd-native-app .topbar{background:linear-gradient(120deg,#ffffff,#edf7ef)!important;border:1px solid #dce9df!important;box-shadow:0 6px 22px rgba(30,75,52,.09)!important}',
+        'body.yd-native-app .addrbtn{background:#f1f7f2!important;border:1px solid #d9e7dc!important;color:#214b38!important}',
+        'body.yd-native-app .addrbtn .ic{color:#26764e!important}',
+        'body.yd-native-app #page-home>.hero{background:radial-gradient(ellipse at 92% 8%,rgba(190,225,129,.38),transparent 36%),linear-gradient(145deg,#ffffff 0%,#edf7ef 58%,#e0f1e5 100%)!important;border:1px solid #dceade!important;box-shadow:0 12px 30px rgba(33,91,58,.09)!important;color:#173b2b!important}',
+        'body.yd-native-app #page-home>.hero .eyebrow{background:#e8f4e9!important;border-color:#cfe4d2!important;color:#32734a!important}',
+        'body.yd-native-app #page-home>.hero h1{color:#173b2b!important}',
+        'body.yd-native-app #page-home>.hero p{color:#5d7164!important}',
+        'body.yd-native-app #page-home>.hero .stats span{background:#fff!important;border-color:#dce9df!important;color:#607568!important;box-shadow:0 3px 12px rgba(30,75,52,.04)!important}',
+        'body.yd-native-app #page-home>.hero .cta .btn{background:linear-gradient(115deg,#26764e,#3e9865)!important;color:#fff!important;box-shadow:0 8px 18px rgba(38,118,78,.18)!important}',
+        'body.yd-native-app #page-home>.hero .trust button{background:#fff!important;border:1px solid #dce9df!important;color:#315b43!important}',
+        'body.yd-native-app #page-account #accountHeading{background:radial-gradient(circle at 88% 8%,rgba(190,225,129,.3),transparent 32%),linear-gradient(145deg,#ffffff,#edf7ef 60%,#e2f1e5)!important;border:1px solid #d9e9dc!important;color:#193b2b!important;box-shadow:0 12px 30px rgba(33,91,58,.09)!important}',
+        'body.yd-native-app #page-account #accountHeading:after{color:rgba(48,126,76,.18)!important}',
+        'body.yd-native-app #page-account #accountHeading h2{color:#173b2b!important}',
+        'body.yd-native-app #page-account #accountHeading #welcome{color:#607568!important}',
+        'body.yd-native-app #page-account .account-action{background:#fff!important;border:1px solid #dce9df!important;color:#234b35!important;box-shadow:0 4px 14px rgba(30,75,52,.05)!important;backdrop-filter:none!important}',
+        'body.yd-native-app #page-account .account-action .aa-ic{color:#328153!important}',
+        'body.yd-native-app #page-account .account-action.logout-action{background:#fff7f5!important;color:#a94f46!important;border-color:#f0d9d5!important}',
+        'body.yd-native-app #page-home .acc{background:#fff!important;border:1px solid #e3ece5!important}',
+        'body.yd-native-app #page-home .acc-head{color:#244b36!important}',
       ].join('');
       var style=document.getElementById('yd-native-app-style');
       if(!style){style=document.createElement('style');style.id='yd-native-app-style';(document.head||document.documentElement).appendChild(style);}
       if(style.textContent!==css) style.textContent=css;
+      Array.prototype.forEach.call(document.querySelectorAll('button,a,[role="button"]'),function(el){
+        var label=(el.innerText||el.textContent||'').replace(/\\s+/g,' ').trim().toLowerCase();
+        if(label==='оформление'){el.style.setProperty('display','none','important');el.setAttribute('aria-hidden','true');}
+      });
       ['ydAndroidDownload','ydInstallOverlay'].forEach(function(id){
         var node=document.getElementById(id);
         if(node){node.style.setProperty('display','none','important');node.style.setProperty('visibility','hidden','important');node.setAttribute('aria-hidden','true');}
