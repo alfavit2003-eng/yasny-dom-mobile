@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, BackHandler, Linking, Platform, StyleSheet, Text, View } from 'react-native';
-import { WebView, WebViewNavigation } from 'react-native-webview';
+import { WebView } from 'react-native-webview';
 
 const SITE_URL = 'https://yasny-dom.onrender.com/';
 const SITE_HOST = 'yasny-dom.onrender.com';
@@ -49,7 +49,7 @@ export default function App() {
     Linking.openURL(url).catch(() => {});
   }, []);
 
-  const allowNavigation = useCallback((request: WebViewNavigation) => {
+  const allowNavigation = useCallback((request: { url: string }) => {
     const url = request.url || '';
     if (url.startsWith('about:') || url.startsWith('data:') || url.startsWith('blob:')) return true;
     try {
