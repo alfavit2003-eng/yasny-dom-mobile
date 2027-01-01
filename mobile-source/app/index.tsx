@@ -1,9 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, BackHandler, Linking, Platform, StyleSheet, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
+import * as Notifications from 'expo-notifications';
 
 const SITE_URL = 'https://yasny-dom.onrender.com/';
 const SITE_HOST = 'yasny-dom.onrender.com';
+const PUSH_IDENTITY_BRIDGE = `
+(function(){
+ if(window.__ydFcmBridgeStarted)return;window.__ydFcmBridgeStarted=true;
+ function phoneKey(v){let p=String(v||'').replace(/\\D/g,'');if(p.length===11&&p.startsWith('80'))p='375'+p.slice(2);return p}
+ function identity(){try{var s=(window.MS&&window.MS.session&&window.MS.session.role==='master')?window.MS.session:(window.session||window.MS?.session);if(!s)return null;var admins=['admin','superadmin','deputy','ops_manager','finance_manager','quality_manager'];var role=s.role==='master'?'master':admins.includes(String(s.role||''))?'admin':'client';var arr=role==='master'?(window.staff||[]):role==='admin'?(window._dbAdmins||window.users||[]):(window.users||[]);var u=Array.from(arr||[]).find(function(x){return phoneKey(x.phone)===phoneKey(s.phone)})||null;if(!u&&typeof window.me==='function')u=window.me();var phone=String(s.phone||u?.phone||''),credential=String(u?.pass||u?.password||u?.pass_hash||'');if(!phone||!credential)return null;return{phone:phone,role:role,credential_hash:credential}}catch(e){return null}}
+ var last='';setInterval(function(){var w=identity();if(!w)return;var k=w.phone+'|'+w.role+'|'+w.credential_hash;if(k===last)return;last=k;try{window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify({type:'YD_FCM_IDENTITY',identity:w}))}catch(e){}},1800);
+})();
+true;
+`;
+
 const HIDE_NATIVE_DOWNLOAD = `
 (function () {
   window.__YD_NATIVE_APP__ = true;
@@ -247,6 +258,8 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [progress, setProgress] = useState(0);
   const [failed, setFailed] = useState(false);
+  const pushBusy = useRef(false);
+  const pushToken = useRef<string | null>(null);
 
   const handleBack = useCallback(() => {
     if (web.current) {
@@ -261,6 +274,49 @@ export default function App() {
     const sub = BackHandler.addEventListener('hardwareBackPress', handleBack);
     return () => sub.remove();
   }, [handleBack]);
+
+  const registerFcm = useCallback(async (identity: { phone: string; role: string; credential_hash: string }) => {
+    if (Platform.OS !== 'android' || pushBusy.current) return;
+    pushBusy.current = true;
+    try {
+      let permission = await Notifications.getPermissionsAsync();
+      if (!permission.granted) permission = await Notifications.requestPermissionsAsync();
+      if (!permission.granted) return;
+      await Notifications.setNotificationChannelAsync('yd_default', { name: 'Уведомления Ясный Дом', importance: Notifications.AndroidImportance.HIGH, vibrationPattern: [0, 250, 150, 250], lightColor: '#1B6A50' });
+      const tokenResult = await Notifications.getDevicePushTokenAsync();
+      const token = String(tokenResult.data || '');
+      if (!token || token === pushToken.current) return;
+      const response = await fetch('https://svmwjpotccphbjhjesma.supabase.co/functions/v1/yd-push', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'register_fcm', ...identity, fcm_token: token, user_agent: 'Ясный Дом Android APK' })
+      });
+      const result = await response.json();
+      if (response.ok && result.ok) pushToken.current = token;
+    } catch (e) { /* Push registration must never interrupt app startup or WebView use. */ }
+    finally { pushBusy.current = false; }
+  }, []);
+
+  const handleWebMessage = useCallback((event: any) => {
+    try {
+      const message = JSON.parse(String(event.nativeEvent.data || '{}'));
+      if (message?.type === 'YD_FCM_IDENTITY' && message.identity?.phone && message.identity?.credential_hash) {
+        void registerFcm(message.identity);
+      }
+    } catch { /* Ignore unrelated WebView messages. */ }
+  }, [registerFcm]);
+
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const received = Notifications.addNotificationReceivedListener(() => {});
+    const response = Notifications.addNotificationResponseReceivedListener((event) => {
+      const url = event.notification.request.content.data?.url;
+      if (typeof url === 'string' && (url.startsWith('/') || url.startsWith('https://yasny-dom.onrender.com/'))) {
+        const target = url.startsWith('/') ? 'https://yasny-dom.onrender.com' + url : url;
+        web.current?.injectJavaScript('location.href=' + JSON.stringify(target) + ';true;');
+      }
+    });
+    return () => { received.remove(); response.remove(); };
+  }, []);
 
   const openExternal = useCallback((url: string) => {
     Linking.openURL(url).catch(() => {});
@@ -299,10 +355,11 @@ export default function App() {
         setSupportMultipleWindows={false}
         onShouldStartLoadWithRequest={allowNavigation}
         onOpenWindow={({ nativeEvent }) => openExternal(nativeEvent.targetUrl)}
-        injectedJavaScriptBeforeContentLoaded={HIDE_NATIVE_DOWNLOAD}
+        injectedJavaScriptBeforeContentLoaded={HIDE_NATIVE_DOWNLOAD + PUSH_IDENTITY_BRIDGE}
+        onMessage={handleWebMessage}
         onLoadStart={() => { setLoading(true); setFailed(false); }}
         onLoadProgress={({ nativeEvent }) => setProgress(nativeEvent.progress)}
-        onLoadEnd={() => { setLoading(false); web.current?.injectJavaScript(HIDE_NATIVE_DOWNLOAD); }}
+        onLoadEnd={() => { setLoading(false); web.current?.injectJavaScript(HIDE_NATIVE_DOWNLOAD + PUSH_IDENTITY_BRIDGE); }}
         onError={() => { setLoading(false); setFailed(true); }}
         onHttpError={({ nativeEvent }) => {
           if (nativeEvent.statusCode >= 500) setFailed(true);
