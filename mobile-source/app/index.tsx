@@ -25,7 +25,6 @@ const HIDE_NATIVE_DOWNLOAD = `
         'body.yd-native-app .points-copy small{font-size:9px!important;letter-spacing:.02em!important}',
         '@media(max-width:380px){body.yd-native-app .topbar{grid-template-columns:40px minmax(0,1fr) auto!important;gap:5px!important;padding:8px!important}body.yd-native-app .avatar-btn{width:40px!important;height:40px!important}body.yd-native-app .addrbtn{gap:4px!important;padding:7px 7px!important;font-size:11px!important}body.yd-native-app .points-pill{gap:4px!important;padding:6px 7px!important}}',
         'body.yd-native-app .wrap{width:100%!important;max-width:none!important;margin:0!important;padding:8px 10px calc(92px + env(safe-area-inset-bottom))!important}',
-        'body.yd-native-app #page-home{display:block!important}',
         'body.yd-native-app #page-home>.nybanner{margin:4px 0 10px!important;border-radius:18px!important}',
         'body.yd-native-app #page-home>.hero{position:relative!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;margin:0 0 12px!important;padding:clamp(20px,5vw,28px)!important;min-height:0!important;border-radius:28px!important;background:radial-gradient(ellipse at 92% 8%,rgba(215,255,114,.22),transparent 36%),radial-gradient(ellipse at 0% 100%,rgba(94,211,177,.18),transparent 42%),linear-gradient(145deg,#0b201d 0%,#124637 54%,#1d6a50 100%)!important;box-shadow:0 18px 42px rgba(8,45,34,.2)!important}',
         'body.yd-native-app #page-home>.hero .brandline{display:none!important}',
