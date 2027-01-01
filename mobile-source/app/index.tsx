@@ -96,7 +96,7 @@ const HIDE_NATIVE_DOWNLOAD = `
         'body.yd-native-auth-locked #page-home,body.yd-native-auth-locked #page-services,body.yd-native-auth-locked #page-booking{display:none!important}',
         'body.yd-native-auth-locked #page-account{display:block!important;min-height:100dvh!important}',
         'body.yd-native-auth-locked #page-account #accountAuthInline{display:block!important;visibility:visible!important;opacity:1!important}',
-        'body.yd-native-auth-locked #page-account #accountHeading,body.yd-native-auth-locked #page-account #clientPanel,body.yd-native-auth-locked #page-account #adminPanel{display:none!important}',
+        'body.yd-native-auth-locked #page-account #accountHeading,body.yd-native-auth-locked #page-account #clientPanel,body.yd-native-auth-locked #page-account #adminPanel,body.yd-native-auth-locked #page-account .account-actions-grid,body.yd-native-auth-locked #page-account .account-action,body.yd-native-auth-locked .avatar-btn{display:none!important;visibility:hidden!important;pointer-events:none!important}',
 
         'body.yd-native-app{background:#f4f8f5!important;color:#18392b!important}',
         'body.yd-native-app .topbar{display:grid!important;grid-template-columns:52px minmax(0,1fr) auto!important;align-items:center!important;gap:10px!important;width:calc(100% - 20px)!important;max-width:760px!important;margin:10px auto!important;padding:9px 13px!important;border-radius:999px!important;border:1px solid #dcebe0!important;background:linear-gradient(115deg,#fff 0%,#f2faf4 55%,#e8f5eb 100%)!important;box-shadow:0 10px 28px rgba(27,83,53,.12),inset 0 1px 0 #fff!important}',
@@ -294,7 +294,9 @@ export default function App() {
         });
         const current = await Notifications.getPermissionsAsync();
         if (active && !current.granted) {
-          await Notifications.requestPermissionsAsync();
+          // Give Android time to finish rendering the first screen before showing the system dialog.
+          await new Promise(resolve => setTimeout(resolve, 900));
+          if (active) await Notifications.requestPermissionsAsync();
         }
       } catch (e) {
         // Permission UI must not interrupt app startup.
@@ -399,9 +401,14 @@ export default function App() {
       />
       {loading && (
         <View pointerEvents="none" style={styles.loading}>
-          <View style={styles.mark}><Text style={styles.markText}>ЯД</Text></View>
+          <View style={styles.splashArt}>
+            <View style={styles.orbMint} />
+            <View style={styles.orbGold} />
+            <View style={styles.mark}><Text style={styles.markText}>⌂</Text><View style={styles.markLeaf} /></View>
+          </View>
           <Text style={styles.brand}>Ясный Дом</Text>
-          <ActivityIndicator color="#1B6A50" size="large" style={styles.spinner} />
+          <Text style={styles.tagline}>Пространство чистоты и заботы</Text>
+          <ActivityIndicator color="#2D9B70" size="large" style={styles.spinner} />
           <View style={styles.track}><View style={[styles.fill, { width: `${Math.max(8, progress * 100)}%` }]} /></View>
         </View>
       )}
@@ -420,12 +427,17 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#F5F8F5' },
   web: { flex: 1, backgroundColor: '#F5F8F5' },
   loading: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F5F8F5' },
-  mark: { width: 82, height: 82, borderRadius: 27, backgroundColor: '#142B2A', alignItems: 'center', justifyContent: 'center' },
-  markText: { color: '#D7FF72', fontSize: 28, fontWeight: '900', letterSpacing: -1 },
-  brand: { color: '#173D32', fontSize: 27, fontWeight: '900', marginTop: 18 },
-  spinner: { marginTop: 26 },
-  track: { width: 150, height: 4, borderRadius: 4, backgroundColor: '#DCE8DF', marginTop: 18, overflow: 'hidden' },
-  fill: { height: 4, borderRadius: 4, backgroundColor: '#1B6A50' },
+  splashArt: { width: 156, height: 156, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
+  orbMint: { position: 'absolute', width: 150, height: 150, borderRadius: 75, backgroundColor: '#DDF5E7', opacity: 0.9 },
+  orbGold: { position: 'absolute', width: 112, height: 112, borderRadius: 56, backgroundColor: '#FCE8B5', opacity: 0.72, transform: [{ translateX: 26 }, { translateY: -24 }] },
+  mark: { width: 88, height: 88, borderRadius: 29, backgroundColor: '#176B50', alignItems: 'center', justifyContent: 'center', shadowColor: '#176B50', shadowOpacity: 0.22, shadowRadius: 18, shadowOffset: { width: 0, height: 9 }, elevation: 8 },
+  markText: { color: '#FFFFFF', fontSize: 52, fontWeight: '500', lineHeight: 65, marginTop: -4 },
+  markLeaf: { position: 'absolute', width: 13, height: 22, borderRadius: 13, backgroundColor: '#C8F27B', right: 20, top: 20, transform: [{ rotate: '35deg' }] },
+  brand: { color: '#173D32', fontSize: 29, fontWeight: '900', marginTop: 14, letterSpacing: -0.8 },
+  tagline: { color: '#72877B', fontSize: 13, fontWeight: '600', marginTop: 7 },
+  spinner: { marginTop: 28 },
+  track: { width: 168, height: 5, borderRadius: 5, backgroundColor: '#DCEFE2', marginTop: 18, overflow: 'hidden' },
+  fill: { height: 5, borderRadius: 5, backgroundColor: '#36A878' },
   error: { ...StyleSheet.absoluteFillObject, backgroundColor: '#F5F8F5', alignItems: 'center', justifyContent: 'center', padding: 28 },
   errorTitle: { color: '#173D32', fontSize: 21, fontWeight: '900', textAlign: 'center' },
   errorText: { color: '#64756E', fontSize: 14, lineHeight: 21, textAlign: 'center', marginTop: 10 },
