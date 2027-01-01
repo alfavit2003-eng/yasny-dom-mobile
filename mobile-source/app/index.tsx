@@ -135,7 +135,7 @@ const HIDE_NATIVE_DOWNLOAD = `
         'body.yd-native-app .avatar-btn{display:grid!important;place-items:center!important;overflow:hidden!important;border-radius:50%!important;background:#fff!important}',
         'body.yd-native-app .avatar-btn .ic,body.yd-native-app .avatar-btn svg{width:22px!important;height:22px!important;color:#28784d!important}',
         'body.yd-native-app #bnav [data-nav="account"] .ic{width:21px!important;height:21px!important;stroke-width:1.8!important}',
-        'body.yd-native-app .legacy-account-menu,body.yd-native-app .old-account-menu,body.yd-native-app [id*="legacyAccount"],body.yd-native-app [data-legacy-account]{display:none!important}';
+        'body.yd-native-app .legacy-account-menu,body.yd-native-app .old-account-menu,body.yd-native-app [id*="legacyAccount"],body.yd-native-app [data-legacy-account]{display:none!important}',
       ].join('');
       if(style.textContent!==css+extraCss) style.textContent=css+extraCss;
       function setupNativeAuthGate(){
