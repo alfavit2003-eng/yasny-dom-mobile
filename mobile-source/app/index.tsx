@@ -2,10 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, BackHandler, Easing, Linking, Platform, StyleSheet, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import * as Notifications from 'expo-notifications';
-import * as SplashScreen from 'expo-splash-screen';
-
-// Keep the native Android splash visible until the animated React Native splash is mounted.
-SplashScreen.preventAutoHideAsync().catch(() => {});
 
 // Android polish bundle: adaptive login gate, responsive buttons, and refreshed startup screen.
 const SITE_URL = 'https://yasny-dom.onrender.com/';
@@ -113,6 +109,37 @@ const HIDE_NATIVE_DOWNLOAD = `
         'body.yd-native-app .account-action:nth-child(2n) .aa-ic{animation-delay:-1.6s!important}',
         '@keyframes ydIconFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}',
         '@keyframes ydSparkle{0%,100%{opacity:.25;transform:rotate(45deg) scale(.7)}50%{opacity:1;transform:rotate(135deg) scale(1.25)}}',
+        'body.yd-native-app .avatar-btn{width:48px!important;height:48px!important;min-width:48px!important;max-width:48px!important;aspect-ratio:1/1!important;flex:0 0 48px!important;display:grid!important;place-items:center!important;overflow:hidden!important;border-radius:50%!important;clip-path:circle(50%)!important}',
+        'body.yd-native-app .avatar-btn:before,body.yd-native-app .avatar-btn:after,body.yd-native-app .avatar-btn .online-dot,body.yd-native-app .avatar-btn .status-dot,body.yd-native-app .avatar-btn .presence-dot{display:none!important;content:none!important;visibility:hidden!important}',
+        'body.yd-native-app #bnav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:999!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:stretch!important;gap:3px!important;min-height:82px!important;height:auto!important;padding:7px 10px calc(10px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important;background:rgba(255,255,255,.97)!important;border-top:1px solid #e1ece4!important;box-shadow:0 -8px 28px rgba(30,75,52,.09)!important;backdrop-filter:blur(18px)!important}',
+        'body.yd-native-app #bnav>button{display:grid!important;grid-template-rows:25px auto!important;align-content:center!important;justify-items:center!important;align-items:center!important;gap:4px!important;width:100%!important;min-width:0!important;min-height:62px!important;height:auto!important;max-height:none!important;margin:0!important;padding:7px 2px 6px!important;border:0!important;border-radius:17px!important;background:transparent!important;color:#607568!important;font-size:11px!important;font-weight:750!important;line-height:1.15!important;white-space:normal!important;overflow:visible!important}',
+        'body.yd-native-app #bnav>button.active{background:#e8f8f2!important;color:#174b3a!important}',
+        'body.yd-native-app #bnav>button .ic,body.yd-native-app #bnav>button svg{display:block!important;width:23px!important;height:23px!important;min-width:23px!important;max-width:23px!important;grid-row:1!important;stroke-width:1.9!important}',
+        'body.yd-native-app #bnav>button span{display:block!important;grid-row:2!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;max-height:none!important;overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;text-align:center!important;font-size:10px!important;line-height:1.15!important;letter-spacing:-.02em!important}',
+        'body.yd-native-app #bnavIndicator{display:none!important}',
+        'body.yd-native-app .promo-dots{position:absolute!important;left:0!important;right:0!important;bottom:12px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;height:12px!important}',
+        'body.yd-native-app .promo-dots button,body.yd-native-app .promo-dots button.on{width:7px!important;height:7px!important;min-width:7px!important;max-width:7px!important;min-height:7px!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:rgba(255,255,255,.55)!important;transform:none!important;box-shadow:none!important}',
+        'body.yd-native-app .promo-dots button.on{background:#fff!important;box-shadow:0 0 0 2px rgba(255,255,255,.25)!important}',
+        'body.yd-native-app #ydQuizSection{margin:18px 0 24px!important;padding:16px!important;border:1px solid #dcebe0!important;border-radius:24px!important;background:linear-gradient(145deg,#fff,#f3faf4)!important;box-shadow:0 10px 26px rgba(31,83,53,.07)!important}',
+        'body.yd-native-app #ydQuizSection .head,body.yd-native-app #ydQuizSection>.head{margin:0 0 10px!important}',
+        'body.yd-native-app #ydQuizSection h2,body.yd-native-app #ydQuizSection h3{font-size:clamp(20px,5.5vw,25px)!important;line-height:1.15!important;margin:0 0 6px!important}',
+        'body.yd-native-app #ydQuizSection .yd-quiz-sub{font-size:12px!important;line-height:1.4!important;margin:0 0 10px!important}',
+        'body.yd-native-app #ydQuizSection .quiz-step{padding:12px!important;border:1px solid #e1ece3!important;border-radius:17px!important;background:#f8fcf8!important}',
+        'body.yd-native-app #ydQuizSection .quiz-step p{margin:7px 0!important;font-size:13px!important;line-height:1.35!important}',
+        'body.yd-native-app #ydQuizSection .yd-quiz-options{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}',
+        'body.yd-native-app #ydQuizSection .quiz-btn{min-height:46px!important;padding:9px 10px!important;border-radius:13px!important;background:#fff!important;border:1px solid #d8e8dc!important;color:#214c35!important;font-size:12px!important;line-height:1.2!important;box-shadow:0 3px 9px rgba(30,80,48,.04)!important}',
+        'body.yd-native-app #ydQuizSection .yd-quiz-actions{gap:8px!important;margin-top:10px!important}',
+        'body.yd-native-app #ydQuizSection .yd-quiz-progress{margin:6px 0!important;font-size:11px!important}',
+        'body.yd-native-app .checkline{display:flex!important;align-items:center!important;gap:11px!important;min-height:48px!important;margin:10px 0!important;padding:11px 13px!important;border:1px solid #e0ebe2!important;border-radius:15px!important;background:#fff!important;color:#244b36!important;box-shadow:0 3px 10px rgba(30,80,48,.035)!important}',
+        'body.yd-native-app .checkline input[type=checkbox]{appearance:none!important;-webkit-appearance:none!important;display:inline-grid!important;place-items:center!important;width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;margin:0!important;padding:0!important;border:1.7px solid #a9cbb2!important;border-radius:50%!important;background:#fff!important;accent-color:#28794e!important;flex:0 0 22px!important}',
+        'body.yd-native-app .checkline input[type=checkbox]:checked{border-color:#28794e!important;background:#28794e!important;box-shadow:inset 0 0 0 5px #fff!important}',
+        'body.yd-native-app .checkline:has(input[type=checkbox]:checked){background:#f5fbf6!important;border-color:#cfe3d3!important;color:#244b36!important}',
+        'body.yd-native-app .checkline span{color:inherit!important}',
+        'body.yd-native-app .checkline.prio-toggle,body.yd-native-app .checkline.points-toggle{background:#fff!important;color:#244b36!important;border-color:#dcebe0!important}',
+        'body.yd-native-app .checkline.prio-toggle:has(input:checked),body.yd-native-app .checkline.points-toggle:has(input:checked){background:#f3faf4!important;color:#244b36!important}',
+        'body.yd-native-app #page-booking .field,body.yd-native-app #page-booking .step{margin-top:16px!important;margin-bottom:12px!important}',
+        'body.yd-native-app #page-booking .card,body.yd-native-app #page-booking .booking,body.yd-native-app #page-booking .summary{margin-top:14px!important}',
+        '@media(max-width:390px){body.yd-native-app #bnav{padding-left:6px!important;padding-right:6px!important;gap:2px!important;min-height:78px!important}body.yd-native-app #bnav>button{font-size:9px!important;min-height:58px!important;padding-left:1px!important;padding-right:1px!important}body.yd-native-app #bnav>button span{font-size:9px!important}body.yd-native-app #ydQuizSection{padding:12px!important;margin:14px 0 20px!important}body.yd-native-app #ydQuizSection .yd-quiz-options{grid-template-columns:1fr!important}}',
         'body.yd-native-auth-locked #page-home,body.yd-native-auth-locked #page-services,body.yd-native-auth-locked #page-booking{display:none!important}',
         'body.yd-native-auth-locked #page-account{display:block!important;min-height:100dvh!important}',
         'body.yd-native-auth-locked #page-account #accountAuthInline{display:block!important;visibility:visible!important;opacity:1!important}',
@@ -336,9 +363,6 @@ export default function App() {
   const [progress, setProgress] = useState(0);
   const [failed, setFailed] = useState(false);
 
-  useEffect(() => {
-    SplashScreen.hideAsync().catch(() => {});
-  }, []);
   const floatOne = useRef(new Animated.Value(0)).current;
   const floatTwo = useRef(new Animated.Value(0)).current;
   const floatThree = useRef(new Animated.Value(0)).current;
