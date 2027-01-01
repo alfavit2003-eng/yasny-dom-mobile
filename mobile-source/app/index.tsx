@@ -390,6 +390,16 @@ export default function App() {
     } catch { /* Ignore unrelated WebView messages. */ }
   }, [registerFcm]);
 
+  // Prevent an endless native splash when the remote site stalls or returns an HTTP error.
+  useEffect(() => {
+    if (!loading) return;
+    const timeout = setTimeout(() => {
+      setLoading(false);
+      setFailed(true);
+    }, 45000);
+    return () => clearTimeout(timeout);
+  }, [loading]);
+
   useEffect(() => {
     if (Platform.OS !== 'android') return;
     const received = Notifications.addNotificationReceivedListener(() => {});
@@ -447,7 +457,10 @@ export default function App() {
         onLoadEnd={() => { setLoading(false); web.current?.injectJavaScript(HIDE_NATIVE_DOWNLOAD + PUSH_IDENTITY_BRIDGE); }}
         onError={() => { setLoading(false); setFailed(true); }}
         onHttpError={({ nativeEvent }) => {
-          if (nativeEvent.statusCode >= 500) setFailed(true);
+          if (nativeEvent.isForMainFrame !== false && nativeEvent.statusCode >= 400) {
+            setLoading(false);
+            setFailed(true);
+          }
         }}
         javaScriptCanOpenWindowsAutomatically
         allowsInlineMediaPlayback
