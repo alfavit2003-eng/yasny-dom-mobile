@@ -168,6 +168,17 @@ const HIDE_NATIVE_DOWNLOAD = `
         if(window.__ydNativeAuthGateInstalled===true)return true;
         if(typeof window.page!=='function'||typeof window.logout!=='function'||!document.getElementById('accountAuthInline'))return false;
         window.__ydNativeAuthGateInstalled=true;
+        var authBox=document.getElementById('accountAuthInline');
+        if(authBox&&!document.getElementById('ydNativeWebsiteDownloadLink')){
+          var websiteLink=document.createElement('a');
+          websiteLink.id='ydNativeWebsiteDownloadLink';
+          websiteLink.href='https://yasny-dom.onrender.com/';
+          websiteLink.target='_blank';
+          websiteLink.rel='noopener noreferrer';
+          websiteLink.textContent='Открыть сайт и скачать приложение';
+          websiteLink.style.cssText='display:block;margin:12px 0 2px;padding:12px;border:1px solid #cfe4d3;border-radius:14px;background:#f1f8f2;color:#216b45;font-size:14px;font-weight:800;text-align:center;text-decoration:none;';
+          authBox.appendChild(websiteLink);
+        }
         var originalAfterAuth=window.afterAuth;
         if(typeof originalAfterAuth==='function'){
           window.afterAuth=function(){
