@@ -1,19 +1,131 @@
-import { useState } from 'react';
-import { View,Text,TextInput,Pressable,StyleSheet,ActivityIndicator,KeyboardAvoidingView,Platform,ScrollView } from 'react-native';
-import { router } from 'expo-router';
-import { registerLegacy,signInLegacy } from '../src/auth';
-export default function AuthScreen(){
- const [mode,setMode]=useState<'login'|'register'>('login');const [name,setName]=useState('');const [phone,setPhone]=useState('');const [password,setPassword]=useState('');const [busy,setBusy]=useState(false);const [error,setError]=useState('');
- async function submit(){if(busy)return;setBusy(true);setError('');try{const user=mode==='login'?await signInLegacy(phone,password):await registerLegacy(phone,name,password);router.replace({pathname:'/home',params:user});}catch(e:any){setError(e?.message||'Не удалось выполнить операцию. Проверьте соединение.');}finally{setBusy(false);}}
- return <KeyboardAvoidingView style={s.page} behavior={Platform.OS==='ios'?'padding':undefined}><ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
- <View style={s.top}><View style={s.logo}><Text style={s.logoText}>ЯД</Text></View><Text style={s.brand}>Ясный Дом</Text><Text style={s.tagline}>Ваш дом. Наша забота.</Text></View>
- <View style={s.card}><Text style={s.eyebrow}>ДОБРО ПОЖАЛОВАТЬ</Text><Text style={s.heading}>{mode==='login'?'С возвращением!':'Создайте аккаунт'}</Text><Text style={s.desc}>{mode==='login'?'Войдите, чтобы управлять услугами и заказами.':'Регистрация займёт всего минуту.'}</Text>
- <View style={s.tabs}><Pressable onPress={()=>{setMode('login');setError('')}} style={[s.tab,mode==='login'&&s.activeTab]}><Text style={[s.tabText,mode==='login'&&s.activeTabText]}>Вход</Text></Pressable><Pressable onPress={()=>{setMode('register');setError('')}} style={[s.tab,mode==='register'&&s.activeTab]}><Text style={[s.tabText,mode==='register'&&s.activeTabText]}>Регистрация</Text></Pressable></View>
- {mode==='register'&&<><Text style={s.label}>Ваше имя</Text><TextInput value={name} onChangeText={setName} placeholder="Как к вам обращаться" placeholderTextColor="#9AA9A1" style={s.input} autoCapitalize="words" returnKeyType="next"/></>}
- <Text style={s.label}>Номер телефона</Text><TextInput value={phone} onChangeText={setPhone} placeholder="+375 (__) ___-__-__" placeholderTextColor="#9AA9A1" keyboardType="phone-pad" autoComplete="tel" style={s.input}/>
- <Text style={s.label}>Пароль</Text><TextInput value={password} onChangeText={setPassword} placeholder={mode==='register'?'Не менее 6 символов':'Введите пароль'} placeholderTextColor="#9AA9A1" secureTextEntry autoComplete={mode==='login'?'current-password':'new-password'} style={s.input} onSubmitEditing={submit}/>
- {!!error&&<View style={s.error}><Text style={s.errorText}>{error}</Text></View>}
- <Pressable onPress={submit} disabled={busy} style={({pressed})=>[s.button,(pressed||busy)&&{opacity:.82}]}>{busy?<ActivityIndicator color="#142B2A"/>:<Text style={s.buttonText}>{mode==='login'?'Войти в приложение':'Создать аккаунт'}</Text>}</Pressable><Text style={s.foot}>Продолжая, вы соглашаетесь на обработку данных для работы сервиса.</Text></View><Text style={s.bottom}>Уют начинается с заботы ✦</Text>
- </ScrollView></KeyboardAvoidingView>;
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, BackHandler, Linking, Platform, StyleSheet, Text, View } from 'react-native';
+import { WebView, WebViewNavigation } from 'react-native-webview';
+
+const SITE_URL = 'https://yasny-dom.onrender.com/';
+const SITE_HOST = 'yasny-dom.onrender.com';
+const HIDE_NATIVE_DOWNLOAD = `
+(function () {
+  var css = '#ydAndroidDownload{display:none!important}';
+  function apply() {
+    try {
+      if (!document.getElementById('yd-native-app-style')) {
+        var style = document.createElement('style');
+        style.id = 'yd-native-app-style';
+        style.textContent = css;
+        (document.head || document.documentElement).appendChild(style);
+      }
+      var card = document.getElementById('ydAndroidDownload');
+      if (card) card.style.setProperty('display', 'none', 'important');
+    } catch (e) {}
+  }
+  apply();
+  new MutationObserver(apply).observe(document.documentElement, { childList: true, subtree: true });
+})();
+true;
+`;
+
+export default function App() {
+  const web = useRef<WebView>(null);
+  const [loading, setLoading] = useState(true);
+  const [progress, setProgress] = useState(0);
+  const [failed, setFailed] = useState(false);
+
+  const handleBack = useCallback(() => {
+    if (web.current) {
+      web.current.goBack();
+      return true;
+    }
+    return false;
+  }, []);
+
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', handleBack);
+    return () => sub.remove();
+  }, [handleBack]);
+
+  const openExternal = useCallback((url: string) => {
+    Linking.openURL(url).catch(() => {});
+  }, []);
+
+  const allowNavigation = useCallback((request: WebViewNavigation) => {
+    const url = request.url || '';
+    if (url.startsWith('about:') || url.startsWith('data:') || url.startsWith('blob:')) return true;
+    try {
+      const parsed = new URL(url);
+      if (parsed.hostname === SITE_HOST || parsed.hostname.endsWith('.onrender.com')) return true;
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:' || parsed.protocol === 'tel:' || parsed.protocol === 'mailto:') {
+        openExternal(url);
+        return false;
+      }
+      openExternal(url);
+      return false;
+    } catch {
+      return false;
+    }
+  }, [openExternal]);
+
+  return (
+    <View style={styles.root}>
+      <WebView
+        ref={web}
+        source={{ uri: SITE_URL }}
+        style={styles.web}
+        originWhitelist={['*']}
+        javaScriptEnabled
+        domStorageEnabled
+        sharedCookiesEnabled
+        thirdPartyCookiesEnabled
+        allowsBackForwardNavigationGestures
+        pullToRefreshEnabled={Platform.OS === 'android'}
+        setSupportMultipleWindows={false}
+        onShouldStartLoadWithRequest={allowNavigation}
+        onOpenWindow={({ nativeEvent }) => openExternal(nativeEvent.targetUrl)}
+        injectedJavaScriptBeforeContentLoaded={HIDE_NATIVE_DOWNLOAD}
+        onLoadStart={() => { setLoading(true); setFailed(false); }}
+        onLoadProgress={({ nativeEvent }) => setProgress(nativeEvent.progress)}
+        onLoadEnd={() => setLoading(false)}
+        onError={() => { setLoading(false); setFailed(true); }}
+        onHttpError={({ nativeEvent }) => {
+          if (nativeEvent.statusCode >= 500) setFailed(true);
+        }}
+        javaScriptCanOpenWindowsAutomatically
+        allowsInlineMediaPlayback
+        mediaPlaybackRequiresUserAction={false}
+        cacheEnabled
+      />
+      {loading && (
+        <View pointerEvents="none" style={styles.loading}>
+          <View style={styles.mark}><Text style={styles.markText}>ЯД</Text></View>
+          <Text style={styles.brand}>Ясный Дом</Text>
+          <ActivityIndicator color="#1B6A50" size="large" style={styles.spinner} />
+          <View style={styles.track}><View style={[styles.fill, { width: `${Math.max(8, progress * 100)}%` }]} /></View>
+        </View>
+      )}
+      {failed && !loading && (
+        <View style={styles.error}>
+          <Text style={styles.errorTitle}>Не удалось загрузить сайт</Text>
+          <Text style={styles.errorText}>Проверьте интернет-соединение и попробуйте ещё раз.</Text>
+          <Text onPress={() => web.current?.reload()} style={styles.retry}>Повторить загрузку</Text>
+        </View>
+      )}
+    </View>
+  );
 }
-const s=StyleSheet.create({page:{flex:1,backgroundColor:'#142B2A'},scroll:{flexGrow:1,justifyContent:'center',paddingHorizontal:22,paddingVertical:34},top:{alignItems:'center',marginBottom:26},logo:{width:76,height:76,borderRadius:25,backgroundColor:'#D7FF72',alignItems:'center',justifyContent:'center',shadowColor:'#D7FF72',shadowOpacity:.2,shadowRadius:18,elevation:8},logoText:{fontSize:27,fontWeight:'900',color:'#142B2A'},brand:{fontSize:30,fontWeight:'900',color:'#fff',marginTop:14,letterSpacing:-.8},tagline:{fontSize:14,color:'#B8C9C0',marginTop:5},card:{backgroundColor:'#fff',borderRadius:28,padding:23,shadowColor:'#000',shadowOpacity:.15,shadowRadius:25,elevation:10},eyebrow:{fontSize:10,fontWeight:'900',letterSpacing:2,color:'#658071'},heading:{fontSize:27,fontWeight:'900',color:'#173D32',marginTop:8,letterSpacing:-.7},desc:{fontSize:13,color:'#718078',lineHeight:20,marginTop:6,marginBottom:20},tabs:{flexDirection:'row',backgroundColor:'#F0F4F1',padding:4,borderRadius:14,marginBottom:18},tab:{flex:1,paddingVertical:11,alignItems:'center',borderRadius:11},activeTab:{backgroundColor:'#173D32'},tabText:{fontSize:14,fontWeight:'700',color:'#718078'},activeTabText:{color:'#D7FF72'},label:{fontSize:12,fontWeight:'800',color:'#344A3F',marginBottom:7,marginTop:10},input:{height:52,borderWidth:1,borderColor:'#E0E9E3',borderRadius:14,paddingHorizontal:15,fontSize:15,color:'#1D3329',backgroundColor:'#FBFCFB'},button:{height:54,borderRadius:15,backgroundColor:'#D7FF72',alignItems:'center',justifyContent:'center',marginTop:22},buttonText:{fontSize:16,fontWeight:'900',color:'#142B2A'},error:{backgroundColor:'#FFF1EF',borderRadius:12,padding:12,marginTop:14},errorText:{fontSize:12,color:'#A33E35',lineHeight:18},foot:{fontSize:10,color:'#9AA69F',lineHeight:16,textAlign:'center',marginTop:16},bottom:{textAlign:'center',color:'#9EB0A6',fontSize:12,marginTop:24,letterSpacing:.5}});
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: '#F5F8F5' },
+  web: { flex: 1, backgroundColor: '#F5F8F5' },
+  loading: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F5F8F5' },
+  mark: { width: 82, height: 82, borderRadius: 27, backgroundColor: '#142B2A', alignItems: 'center', justifyContent: 'center' },
+  markText: { color: '#D7FF72', fontSize: 28, fontWeight: '900', letterSpacing: -1 },
+  brand: { color: '#173D32', fontSize: 27, fontWeight: '900', marginTop: 18 },
+  spinner: { marginTop: 26 },
+  track: { width: 150, height: 4, borderRadius: 4, backgroundColor: '#DCE8DF', marginTop: 18, overflow: 'hidden' },
+  fill: { height: 4, borderRadius: 4, backgroundColor: '#1B6A50' },
+  error: { ...StyleSheet.absoluteFillObject, backgroundColor: '#F5F8F5', alignItems: 'center', justifyContent: 'center', padding: 28 },
+  errorTitle: { color: '#173D32', fontSize: 21, fontWeight: '900', textAlign: 'center' },
+  errorText: { color: '#64756E', fontSize: 14, lineHeight: 21, textAlign: 'center', marginTop: 10 },
+  retry: { color: '#176B52', fontSize: 15, fontWeight: '800', marginTop: 22, padding: 12 }
+});
