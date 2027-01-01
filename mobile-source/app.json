@@ -1,9 +1,9 @@
 {
   "expo": {
-    "name": "Ясный Дом — Клининговая служба",
+    "name": "Ясный Дом",
     "slug": "yasny-dom-mobile",
     "scheme": "yasnydom",
-    "version": "0.5.0",
+    "version": "1.7.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
@@ -19,12 +19,15 @@
     },
     "android": {
       "package": "by.yasnydom.mobile",
-      "versionCode": 6,
+      "versionCode": 7,
       "adaptiveIcon": {
         "foregroundImage": "assets/adaptive-icon.png",
         "backgroundColor": "#EAF6EC"
       }
     },
-    "plugins": ["expo-router", "expo-secure-store"]
+    "plugins": [
+      "expo-router",
+      "expo-secure-store"
+    ]
   }
 }
