@@ -275,6 +275,31 @@ export default function App() {
     return () => sub.remove();
   }, [handleBack]);
 
+  // Ask for notification permission on first app launch, not only after
+  // the website identity bridge succeeds. Token registration still waits
+  // for a verified signed-in identity.
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    let active = true;
+    (async () => {
+      try {
+        await Notifications.setNotificationChannelAsync('yd_default', {
+          name: 'Уведомления Ясный Дом',
+          importance: Notifications.AndroidImportance.HIGH,
+          vibrationPattern: [0, 250, 150, 250],
+          lightColor: '#1B6A50'
+        });
+        const current = await Notifications.getPermissionsAsync();
+        if (active && !current.granted) {
+          await Notifications.requestPermissionsAsync();
+        }
+      } catch (e) {
+        // Permission UI must not interrupt app startup.
+      }
+    })();
+    return () => { active = false; };
+  }, []);
+
   const registerFcm = useCallback(async (identity: { phone: string; role: string; credential_hash: string }) => {
     if (Platform.OS !== 'android' || pushBusy.current) return;
     pushBusy.current = true;
