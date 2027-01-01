@@ -1,0 +1,26 @@
+name: Export mobile source archive
+on:
+  push:
+    paths:
+      - "yasny-dom-mobile-test-v9.zip"
+      - ".github/workflows/export-mobile-source.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract project archive
+        run: |
+          mkdir -p exported
+          unzip -q yasny-dom-mobile-test-v9.zip -d exported
+          test -n "$(find exported -type f -name package.json -print -quit)"
+      - name: Upload extracted source
+        uses: actions/upload-artifact@v4
+        with:
+          name: yasny-dom-mobile-source-extracted
+          path: exported/
+          retention-days: 7
