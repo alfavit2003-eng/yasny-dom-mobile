@@ -22,6 +22,7 @@ jobs:
           unzip -tq yasny-dom-mobile-test-v9.zip
           unzip -q yasny-dom-mobile-test-v9.zip -d ./source
           test -f ./source/yasny-dom-mobile/package.json
+          cp -R mobile-source/. ./source/yasny-dom-mobile/
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -55,7 +56,7 @@ jobs:
       - name: Generate branded Android icon and splash assets
         working-directory: ./source/yasny-dom-mobile
         run: |
-          npm install --no-save sharp
+          npm install --no-save --legacy-peer-deps sharp
           mkdir -p assets
           node - <<'NODE'
           const sharp = require('sharp');
@@ -67,7 +68,7 @@ jobs:
             const splash = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024"><rect width="1024" height="1024" fill="#F5F8F5"/><image href="data:image/svg+xml;base64,' + svg.toString('base64') + '" x="232" y="232" width="560" height="560"/></svg>');
             await sharp(splash).png().toFile('assets/splash.png');
             const p = JSON.parse(fs.readFileSync('app.json', 'utf8'));
-            p.expo.version = '0.3.1';
+            p.expo.version = '0.4.0';
             p.expo.icon = 'assets/icon.png';
             p.expo.splash = { image: 'assets/splash.png', resizeMode: 'contain', backgroundColor: '#F5F8F5' };
             p.expo.android.versionCode = 4;
