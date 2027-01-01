@@ -162,23 +162,22 @@ const HIDE_NATIVE_DOWNLOAD = `
         'body.yd-native-app button,body.yd-native-app [role="button"],body.yd-native-app .btn,body.yd-native-app .account-action{box-sizing:border-box!important;height:auto!important;min-height:44px!important;max-height:none!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.22!important;padding-top:max(10px,.55em)!important;padding-bottom:max(10px,.55em)!important}',
         'body.yd-native-app button *,body.yd-native-app [role="button"] *,body.yd-native-app .btn *,body.yd-native-app .account-action *{box-sizing:border-box!important;white-space:inherit!important;overflow-wrap:anywhere!important;max-width:100%!important}',
         'body.yd-native-app button,body.yd-native-app [role="button"],body.yd-native-app .btn{overflow-wrap:anywhere!important;word-break:normal!important}',
+        'body.yd-native-app .card,body.yd-native-app .acc,body.yd-native-app .service-card,body.yd-native-app .service-item,body.yd-native-app .plan-card,body.yd-native-app .subscription-card,body.yd-native-app .tariff-card{position:relative!important;overflow:hidden!important;border:1px solid #dcebe0!important;border-radius:22px!important;background:linear-gradient(145deg,#fff 0%,#f7fbf7 58%,#edf7ef 100%)!important;box-shadow:0 8px 24px rgba(32,93,57,.075)!important;transition:transform .18s ease,box-shadow .18s ease!important}',
+        'body.yd-native-app .service-card:nth-child(4n+1),body.yd-native-app .service-item:nth-child(4n+1),body.yd-native-app .plan-card:nth-child(4n+1){background:radial-gradient(circle at 100% 0%,rgba(255,209,117,.3),transparent 42%),linear-gradient(145deg,#fffdf7,#fff6e6)!important;border-color:#f0e2c4!important}',
+        'body.yd-native-app .service-card:nth-child(4n+2),body.yd-native-app .service-item:nth-child(4n+2),body.yd-native-app .plan-card:nth-child(4n+2){background:radial-gradient(circle at 100% 0%,rgba(143,205,255,.28),transparent 42%),linear-gradient(145deg,#f9fcff,#eaf5ff)!important;border-color:#d6e8f7!important}',
+        'body.yd-native-app .service-card:nth-child(4n+3),body.yd-native-app .service-item:nth-child(4n+3),body.yd-native-app .plan-card:nth-child(4n+3){background:radial-gradient(circle at 100% 0%,rgba(217,173,255,.25),transparent 42%),linear-gradient(145deg,#fffbff,#f5edff)!important;border-color:#e8d9f4!important}',
+        'body.yd-native-app .service-card:nth-child(4n),body.yd-native-app .service-item:nth-child(4n),body.yd-native-app .plan-card:nth-child(4n){background:radial-gradient(circle at 100% 0%,rgba(116,220,192,.27),transparent 42%),linear-gradient(145deg,#f8fffc,#e8f8f2)!important;border-color:#d2eae0!important}',
+        'body.yd-native-app button,body.yd-native-app [role="button"],body.yd-native-app .btn,body.yd-native-app .account-action{border-radius:15px!important;font-weight:750!important;letter-spacing:-.02em!important;transition:transform .16s ease,filter .16s ease,box-shadow .16s ease!important}',
+        'body.yd-native-app button:active,body.yd-native-app [role="button"]:active,body.yd-native-app .btn:active{transform:scale(.975)!important;filter:saturate(1.12)!important}',
+        'body.yd-native-app .service-card .ic,body.yd-native-app .service-item .ic,body.yd-native-app .plan-card .ic,body.yd-native-app .subscription-card .ic,body.yd-native-app .tariff-card .ic{display:inline-grid!important;place-items:center!important;width:44px!important;height:44px!important;padding:10px!important;border-radius:15px!important;background:linear-gradient(145deg,#e4f5e8,#cfead6)!important;color:#26764e!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 4px 12px rgba(39,118,76,.1)!important}',
+        'body.yd-native-app h2,body.yd-native-app h3{letter-spacing:-.04em!important}',
+        'body.yd-native-app .section{scroll-margin-top:90px!important}',
       ].join('');
       if(style.textContent!==css+extraCss) style.textContent=css+extraCss;
       function setupNativeAuthGate(){
         if(window.__ydNativeAuthGateInstalled===true)return true;
         if(typeof window.page!=='function'||typeof window.logout!=='function'||!document.getElementById('accountAuthInline'))return false;
         window.__ydNativeAuthGateInstalled=true;
-        var authBox=document.getElementById('accountAuthInline');
-        if(authBox&&!document.getElementById('ydNativeWebsiteDownloadLink')){
-          var websiteLink=document.createElement('a');
-          websiteLink.id='ydNativeWebsiteDownloadLink';
-          websiteLink.href='https://yasny-dom.onrender.com/';
-          websiteLink.target='_blank';
-          websiteLink.rel='noopener noreferrer';
-          websiteLink.textContent='Открыть сайт и скачать приложение';
-          websiteLink.style.cssText='display:block;margin:12px 0 2px;padding:12px;border:1px solid #cfe4d3;border-radius:14px;background:#f1f8f2;color:#216b45;font-size:14px;font-weight:800;text-align:center;text-decoration:none;';
-          authBox.appendChild(websiteLink);
-        }
         var originalAfterAuth=window.afterAuth;
         if(typeof originalAfterAuth==='function'){
           window.afterAuth=function(){
