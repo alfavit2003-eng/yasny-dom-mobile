@@ -314,6 +314,7 @@ true;
 export default function App() {
   const web = useRef<WebView>(null);
   const [loading, setLoading] = useState(true);
+  const [progress, setProgress] = useState(0);
   const [failed, setFailed] = useState(false);
   const pushBusy = useRef(false);
   const pushToken = useRef<string | null>(null);
@@ -332,28 +333,39 @@ export default function App() {
     return () => sub.remove();
   }, [handleBack]);
 
-  // Ask for notification permission on first app launch, not only after
-  // the website identity bridge succeeds. Token registration still waits
-  // for a verified signed-in identity.
+  // Notification permission is requested once, independently of WebView rendering.
+  // A denial is a normal result and must never hold the app startup.
+  const notificationPermission = useRef<Promise<boolean> | null>(null);
   useEffect(() => {
     if (Platform.OS !== 'android') return;
     let active = true;
-    (async () => {
+    notificationPermission.current = (async () => {
       try {
+        const current = await Notifications.getPermissionsAsync();
+        if (current.granted) {
+          await Notifications.setNotificationChannelAsync('yd_default', {
+            name: 'Уведомления Ясный Дом',
+            importance: Notifications.AndroidImportance.HIGH,
+            vibrationPattern: [0, 250, 150, 250],
+            lightColor: '#1B6A50'
+          });
+          return true;
+        }
+        // Do not repeatedly show a system dialog after the user has denied it.
+        if (!current.canAskAgain) return false;
+        await new Promise(resolve => setTimeout(resolve, 900));
+        if (!active) return false;
+        const requested = await Notifications.requestPermissionsAsync();
+        if (!requested.granted) return false;
         await Notifications.setNotificationChannelAsync('yd_default', {
           name: 'Уведомления Ясный Дом',
           importance: Notifications.AndroidImportance.HIGH,
           vibrationPattern: [0, 250, 150, 250],
           lightColor: '#1B6A50'
         });
-        const current = await Notifications.getPermissionsAsync();
-        if (active && !current.granted) {
-          // Give Android time to finish rendering the first screen before showing the system dialog.
-          await new Promise(resolve => setTimeout(resolve, 900));
-          if (active) await Notifications.requestPermissionsAsync();
-        }
-      } catch (e) {
-        // Permission UI must not interrupt app startup.
+        return true;
+      } catch {
+        return false;
       }
     })();
     return () => { active = false; };
@@ -363,9 +375,10 @@ export default function App() {
     if (Platform.OS !== 'android' || pushBusy.current) return;
     pushBusy.current = true;
     try {
-      let permission = await Notifications.getPermissionsAsync();
-      if (!permission.granted) permission = await Notifications.requestPermissionsAsync();
-      if (!permission.granted) return;
+      const allowed = notificationPermission.current
+        ? await notificationPermission.current
+        : (await Notifications.getPermissionsAsync()).granted;
+      if (!allowed) return;
       await Notifications.setNotificationChannelAsync('yd_default', { name: 'Уведомления Ясный Дом', importance: Notifications.AndroidImportance.HIGH, vibrationPattern: [0, 250, 150, 250], lightColor: '#1B6A50' });
       const tokenResult = await Notifications.getDevicePushTokenAsync();
       const token = String(tokenResult.data || '');
@@ -451,7 +464,8 @@ export default function App() {
         onOpenWindow={({ nativeEvent }) => openExternal(nativeEvent.targetUrl)}
         injectedJavaScriptBeforeContentLoaded={HIDE_NATIVE_DOWNLOAD + PUSH_IDENTITY_BRIDGE}
         onMessage={handleWebMessage}
-        onLoadStart={() => { setLoading(true); setFailed(false); }}
+        onLoadStart={() => { setLoading(true); setFailed(false); setProgress(0); }}
+        onLoadProgress={({ nativeEvent }) => setProgress(nativeEvent.progress)}
         onLoadEnd={() => { setLoading(false); web.current?.injectJavaScript(HIDE_NATIVE_DOWNLOAD + PUSH_IDENTITY_BRIDGE); }}
         onError={() => { setLoading(false); setFailed(true); }}
         onHttpError={({ nativeEvent }) => {
@@ -465,6 +479,19 @@ export default function App() {
         mediaPlaybackRequiresUserAction={false}
         cacheEnabled
       />
+      {loading && (
+        <View pointerEvents="none" style={styles.loading}>
+          <View style={styles.splashArt}>
+            <View style={styles.orbMint} />
+            <View style={styles.orbGold} />
+            <View style={styles.mark}><Text style={styles.markText}>⌂</Text><View style={styles.markLeaf} /></View>
+          </View>
+          <Text style={styles.brand}>Ясный Дом</Text>
+          <Text style={styles.tagline}>Пространство чистоты и заботы</Text>
+          <ActivityIndicator color="#2D9B70" size="large" style={styles.spinner} />
+          <View style={styles.track}><View style={[styles.fill, { width: `${Math.max(8, progress * 100)}%` }]} /></View>
+        </View>
+      )}
       {failed && !loading && (
         <View style={styles.error}>
           <Text style={styles.errorTitle}>Не удалось загрузить сайт</Text>
@@ -478,6 +505,18 @@ export default function App() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#F5F8F5' },
+  loading: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F5F8F5' },
+  splashArt: { width: 156, height: 156, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
+  orbMint: { position: 'absolute', width: 150, height: 150, borderRadius: 75, backgroundColor: '#DDF5E7', opacity: 0.9 },
+  orbGold: { position: 'absolute', width: 112, height: 112, borderRadius: 56, backgroundColor: '#FCE8B5', opacity: 0.72, transform: [{ translateX: 26 }, { translateY: -24 }] },
+  mark: { width: 88, height: 88, borderRadius: 29, backgroundColor: '#176B50', alignItems: 'center', justifyContent: 'center', shadowColor: '#176B50', shadowOpacity: 0.22, shadowRadius: 18, shadowOffset: { width: 0, height: 9 }, elevation: 8 },
+  markText: { color: '#FFFFFF', fontSize: 52, fontWeight: '500', lineHeight: 65, marginTop: -4 },
+  markLeaf: { position: 'absolute', width: 13, height: 22, borderRadius: 13, backgroundColor: '#C8F27B', right: 20, top: 20, transform: [{ rotate: '35deg' }] },
+  brand: { color: '#173D32', fontSize: 29, fontWeight: '900', marginTop: 14, letterSpacing: -0.8 },
+  tagline: { color: '#72877B', fontSize: 13, fontWeight: '600', marginTop: 7 },
+  spinner: { marginTop: 28 },
+  track: { width: 168, height: 5, borderRadius: 5, backgroundColor: '#DCEFE2', marginTop: 18, overflow: 'hidden' },
+  fill: { height: 5, borderRadius: 5, backgroundColor: '#36A878' },
   web: { flex: 1, backgroundColor: '#F5F8F5' },
   error: { ...StyleSheet.absoluteFillObject, backgroundColor: '#F5F8F5', alignItems: 'center', justifyContent: 'center', padding: 28 },
   errorTitle: { color: '#173D32', fontSize: 21, fontWeight: '900', textAlign: 'center' },
