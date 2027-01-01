@@ -55,6 +55,8 @@ jobs:
 
       - name: Install Expo Router native dependencies
         working-directory: ./source/yasny-dom-mobile
+        env:
+          npm_config_legacy_peer_deps: true
         run: npx expo install expo-linking expo-constants expo-system-ui
 
       - name: Generate branded Android icon and splash assets
