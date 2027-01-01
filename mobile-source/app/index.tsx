@@ -124,7 +124,18 @@ const HIDE_NATIVE_DOWNLOAD = `
         'body.yd-native-app #page-account .account-action .aa-ic{color:#388453!important}',
         'body.yd-native-app #page-account .account-action.logout-action{background:#fff7f5!important;color:#a94f46!important;border-color:#f0d9d5!important}',
         '#ydAndroidDownload,#ydInstallOverlay,#installModal,#installPrompt,#installBanner,.install-banner,.install-prompt,[data-install-prompt]{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}',
-        '@media(max-width:380px){body.yd-native-app .topbar{grid-template-columns:42px minmax(0,1fr) auto!important;gap:5px!important;padding:7px 8px!important}body.yd-native-app .avatar-btn{width:40px!important;height:40px!important}body.yd-native-app .addrbtn{padding:8px!important;font-size:11px!important}body.yd-native-app .points-pill{padding:6px 8px!important}body.yd-native-app #page-home>.hero{padding:17px!important;border-radius:23px!important}}'
+        '@media(max-width:380px){body.yd-native-app .topbar{grid-template-columns:42px minmax(0,1fr) auto!important;gap:5px!important;padding:7px 8px!important}body.yd-native-app .avatar-btn{width:40px!important;height:40px!important}body.yd-native-app .addrbtn{padding:8px!important;font-size:11px!important}body.yd-native-app .points-pill{padding:6px 8px!important}body.yd-native-app #page-home>.hero{padding:17px!important;border-radius:23px!important}}',
+        'body.yd-native-app,body.yd-native-app button,body.yd-native-app input,body.yd-native-app select,body.yd-native-app textarea{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;letter-spacing:-.012em!important;-webkit-font-smoothing:antialiased!important}',
+        'body.yd-native-app footer{margin:12px 0 0!important;padding:16px 14px calc(18px + env(safe-area-inset-bottom))!important;min-height:0!important;gap:10px!important;border-radius:20px 20px 0 0!important;line-height:1.45!important}',
+        'body.yd-native-app footer>div{margin:0!important;padding:0!important}',
+        'body.yd-native-app .wrap{padding-bottom:calc(20px + env(safe-area-inset-bottom))!important}',
+        'body.yd-native-app #page-account{min-height:0!important}',
+        'body.yd-native-app #page-account>.section{min-height:0!important;padding-bottom:12px!important}',
+        'body.yd-native-app #page-account #accountHeading{min-height:0!important;padding:22px!important;gap:16px!important}',
+        'body.yd-native-app .avatar-btn{display:grid!important;place-items:center!important;overflow:hidden!important;border-radius:50%!important;background:#fff!important}',
+        'body.yd-native-app .avatar-btn .ic,body.yd-native-app .avatar-btn svg{width:22px!important;height:22px!important;color:#28784d!important}',
+        'body.yd-native-app #bnav [data-nav="account"] .ic{width:21px!important;height:21px!important;stroke-width:1.8!important}',
+        'body.yd-native-app .legacy-account-menu,body.yd-native-app .old-account-menu,body.yd-native-app [id*="legacyAccount"],body.yd-native-app [data-legacy-account]{display:none!important}';
       ].join('');
       if(style.textContent!==css+extraCss) style.textContent=css+extraCss;
       function setupNativeAuthGate(){
