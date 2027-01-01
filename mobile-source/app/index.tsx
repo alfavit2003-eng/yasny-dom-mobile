@@ -136,6 +136,25 @@ const HIDE_NATIVE_DOWNLOAD = `
           }
         });
         var modal=document.getElementById('installModal');if(modal){modal.style.setProperty('display','none','important');modal.setAttribute('aria-hidden','true');}
+        // Hide only the obsolete account menu, identified by its title and its four legacy actions.
+        var headings=Array.prototype.slice.call(document.querySelectorAll('h1,h2,h3,h4,[role="heading"],.title'));
+        headings.forEach(function(h){
+          var title=(h.innerText||h.textContent||'').replace(/\\s+/g,' ').trim().toLowerCase();
+          if(title!=='личный кабинет') return;
+          var box=h;
+          for(var level=0;level<5&&box&&box!==document.body;level++,box=box.parentElement){
+            var txt=(box.innerText||box.textContent||'').replace(/\\s+/g,' ').trim().toLowerCase();
+            var hasSettings=/(^|\\b)настройки(\\b|$)/.test(txt);
+            var hasGifts=/(^|\\b)подарки(\\b|$)/.test(txt);
+            var hasExit=/(^|\\b)выйти(\\b|$)/.test(txt);
+            var hasWorkshop=/(^|\\b)мастерская(\\b|$)/.test(txt);
+            if(hasSettings&&hasGifts&&hasExit&&hasWorkshop){
+              box.style.setProperty('display','none','important');
+              box.setAttribute('aria-hidden','true');
+              break;
+            }
+          }
+        });
       }
       hideNativeOnly();
       if(window.__ydNativeObserver!==true){
