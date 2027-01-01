@@ -27,7 +27,7 @@ const HIDE_NATIVE_DOWNLOAD = `
       ].join('');
       var style=document.getElementById('yd-native-app-style');
       if(!style){style=document.createElement('style');style.id='yd-native-app-style';(document.head||document.documentElement).appendChild(style);}
-      style.textContent=css;
+      if(style.textContent!==css) style.textContent=css;
       ['ydAndroidDownload','ydInstallOverlay'].forEach(function(id){
         var node=document.getElementById(id);
         if(node){node.style.setProperty('display','none','important');node.style.setProperty('visibility','hidden','important');node.setAttribute('aria-hidden','true');}
