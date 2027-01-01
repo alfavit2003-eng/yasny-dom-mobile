@@ -119,8 +119,8 @@ jobs:
       - name: Publish public GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: android-test-v1.0.${{ github.run_number }}
-          name: Ясный Дом — Android (тестовая сборка ${{ github.run_number }})
+          tag_name: android-v1.7.${{ github.run_number }}
+          name: Ясный Дом — Android 1.7 (сборка ${{ github.run_number }})
           body: |
             Тестовая debug-сборка приложения «Ясный Дом» для Android.
             Это не production-релиз и не сборка для Google Play.
