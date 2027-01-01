@@ -2,6 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, BackHandler, Easing, Linking, Platform, StyleSheet, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import * as Notifications from 'expo-notifications';
+import * as SplashScreen from 'expo-splash-screen';
+
+// Keep the native Android splash visible until the animated React Native splash is mounted.
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 // Android polish bundle: adaptive login gate, responsive buttons, and refreshed startup screen.
 const SITE_URL = 'https://yasny-dom.onrender.com/';
@@ -94,6 +98,10 @@ const HIDE_NATIVE_DOWNLOAD = `
       if(!style){style=document.createElement('style');style.id='yd-native-app-style';(document.head||document.documentElement).appendChild(style);}
       var extraCss = [
         'body.yd-native-auth-locked .topbar,body.yd-native-auth-locked .subhead-bar,body.yd-native-auth-locked .bottom-nav,body.yd-native-auth-locked .bnav{display:none!important}',
+        'body.yd-native-app #ydTelegramAcc,body.yd-native-app #ydTgSetBox{display:none!important;visibility:hidden!important;height:0!important;margin:0!important;padding:0!important;border:0!important}',
+        'body.yd-native-app #settingsModal .modalhead{display:flex!important;align-items:center!important;gap:12px!important}',
+        'body.yd-native-app #settingsModal .modalhead h3{display:flex!important;align-items:center!important;gap:10px!important;line-height:1.15!important;margin:0!important}',
+        'body.yd-native-app #settingsModal .modalhead h3 .ic{width:24px!important;height:24px!important;flex:0 0 24px!important;display:block!important}',
         'body.yd-native-auth-locked #page-home,body.yd-native-auth-locked #page-services,body.yd-native-auth-locked #page-booking{display:none!important}',
         'body.yd-native-auth-locked #page-account{display:block!important;min-height:100dvh!important}',
         'body.yd-native-auth-locked #page-account #accountAuthInline{display:block!important;visibility:visible!important;opacity:1!important}',
@@ -316,6 +324,10 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [progress, setProgress] = useState(0);
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    SplashScreen.hideAsync().catch(() => {});
+  }, []);
   const floatOne = useRef(new Animated.Value(0)).current;
   const floatTwo = useRef(new Animated.Value(0)).current;
   const floatThree = useRef(new Animated.Value(0)).current;
