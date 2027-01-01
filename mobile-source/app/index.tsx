@@ -81,6 +81,12 @@ const HIDE_NATIVE_DOWNLOAD = `
       var style=document.getElementById('yd-native-app-style');
       if(!style){style=document.createElement('style');style.id='yd-native-app-style';(document.head||document.documentElement).appendChild(style);}
       var extraCss = [
+        'body.yd-native-auth-locked .topbar,body.yd-native-auth-locked .subhead-bar,body.yd-native-auth-locked .bottom-nav,body.yd-native-auth-locked .bnav{display:none!important}',
+        'body.yd-native-auth-locked #page-home,body.yd-native-auth-locked #page-services,body.yd-native-auth-locked #page-booking{display:none!important}',
+        'body.yd-native-auth-locked #page-account{display:block!important;min-height:100dvh!important}',
+        'body.yd-native-auth-locked #page-account #accountAuthInline{display:block!important;visibility:visible!important;opacity:1!important}',
+        'body.yd-native-auth-locked #page-account #accountHeading,body.yd-native-auth-locked #page-account #clientPanel,body.yd-native-auth-locked #page-account #adminPanel{display:none!important}',
+
         'body.yd-native-app{background:#f4f8f5!important;color:#18392b!important}',
         'body.yd-native-app .topbar{display:grid!important;grid-template-columns:52px minmax(0,1fr) auto!important;align-items:center!important;gap:10px!important;width:calc(100% - 20px)!important;max-width:760px!important;margin:10px auto!important;padding:9px 13px!important;border-radius:999px!important;border:1px solid #dcebe0!important;background:linear-gradient(115deg,#fff 0%,#f2faf4 55%,#e8f5eb 100%)!important;box-shadow:0 10px 28px rgba(27,83,53,.12),inset 0 1px 0 #fff!important}',
         'body.yd-native-app .avatar-btn{width:46px!important;height:46px!important;border:2px solid #cde7d2!important;box-shadow:0 3px 12px rgba(30,90,54,.12)!important}',
@@ -121,6 +127,30 @@ const HIDE_NATIVE_DOWNLOAD = `
         '@media(max-width:380px){body.yd-native-app .topbar{grid-template-columns:42px minmax(0,1fr) auto!important;gap:5px!important;padding:7px 8px!important}body.yd-native-app .avatar-btn{width:40px!important;height:40px!important}body.yd-native-app .addrbtn{padding:8px!important;font-size:11px!important}body.yd-native-app .points-pill{padding:6px 8px!important}body.yd-native-app #page-home>.hero{padding:17px!important;border-radius:23px!important}}'
       ].join('');
       if(style.textContent!==css+extraCss) style.textContent=css+extraCss;
+      function setupNativeAuthGate(){
+        if(window.__ydNativeAuthGateInstalled===true)return true;
+        if(typeof window.page!=='function'||typeof window.logout!=='function'||!document.getElementById('accountAuthInline'))return false;
+        window.__ydNativeAuthGateInstalled=true;
+        var originalAfterAuth=window.afterAuth;
+        if(typeof originalAfterAuth==='function'){
+          window.afterAuth=function(){
+            var result=originalAfterAuth.apply(this,arguments);
+            document.body.classList.remove('yd-native-auth-locked');
+            return result;
+          };
+        }
+        var originalLogout=window.logout;
+        window.logout=function(){
+          document.body.classList.add('yd-native-auth-locked');
+          var result=originalLogout.apply(this,arguments);
+          window.page('account');
+          return result;
+        };
+        document.body.classList.add('yd-native-auth-locked');
+        originalLogout();
+        window.page('account');
+        return true;
+      }
       function hideNativeOnly(){
         ['ydAndroidDownload','ydInstallOverlay','installModal','installPrompt','installBanner'].forEach(function(id){
           var n=document.getElementById(id);if(n){n.style.setProperty('display','none','important');n.setAttribute('aria-hidden','true');}
@@ -157,6 +187,8 @@ const HIDE_NATIVE_DOWNLOAD = `
         });
       }
       hideNativeOnly();
+      setupNativeAuthGate();
+      if(!window.__ydNativeAuthGateInstalled){var authAttempts=0;var authTimer=setInterval(function(){authAttempts++;if(setupNativeAuthGate()||authAttempts>80)clearInterval(authTimer);},250);}
       if(window.__ydNativeObserver!==true){
         window.__ydNativeObserver=true;
         new MutationObserver(hideNativeOnly).observe(document.documentElement,{childList:true,subtree:true});
