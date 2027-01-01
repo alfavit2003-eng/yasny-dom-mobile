@@ -73,7 +73,7 @@ jobs:
             p.expo.splash = { image: 'assets/splash.png', resizeMode: 'contain', backgroundColor: '#F5F8F5' };
             p.expo.android.versionCode = 4;
             p.expo.android.adaptiveIcon = { foregroundImage: 'assets/adaptive-icon.png', backgroundColor: '#F5F8F5' };
-            fs.writeFileSync('app.json', JSON.stringify(p, null, 2) + '\\n');
+            fs.writeFileSync('app.json', JSON.stringify(p, null, 2) + '\n');
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
 
