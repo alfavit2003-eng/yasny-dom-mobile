@@ -3,7 +3,7 @@
     "name": "Ясный Дом",
     "slug": "yasny-dom-mobile",
     "scheme": "yasnydom",
-    "version": "1.7.0",
+    "version": "1.7.1",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
@@ -19,15 +19,24 @@
     },
     "android": {
       "package": "by.yasnydom.mobile",
-      "versionCode": 7,
+      "versionCode": 8,
       "adaptiveIcon": {
         "foregroundImage": "assets/adaptive-icon.png",
         "backgroundColor": "#EAF6EC"
-      }
+      },
+      "googleServicesFile": "./google-services.json"
     },
     "plugins": [
       "expo-router",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icon.png",
+          "color": "#1B6A50",
+          "defaultChannel": "yd_default"
+        }
+      ]
     ]
   }
 }
