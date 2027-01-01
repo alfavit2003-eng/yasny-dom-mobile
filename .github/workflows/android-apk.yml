@@ -74,10 +74,8 @@ jobs:
             const splash = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024"><rect width="1024" height="1024" fill="#F5F8F5"/><image href="data:image/svg+xml;base64,' + svg.toString('base64') + '" x="232" y="232" width="560" height="560"/></svg>');
             await sharp(splash).png().toFile('assets/splash.png');
             const p = JSON.parse(fs.readFileSync('app.json', 'utf8'));
-            p.expo.version = '0.4.0';
             p.expo.icon = 'assets/icon.png';
-            p.expo.splash = { image: 'assets/splash.png', resizeMode: 'contain', backgroundColor: '#F5F8F5' };
-            p.expo.android.versionCode = 4;
+            p.expo.splash = { image: 'assets/splash.png', resizeMode: 'contain', backgroundColor: '#EAF6EC' };
             p.expo.android.adaptiveIcon = { foregroundImage: 'assets/adaptive-icon.png', backgroundColor: '#F5F8F5' };
             fs.writeFileSync('app.json', JSON.stringify(p, null, 2) + '\n');
           })().catch(e => { console.error(e); process.exit(1); });
