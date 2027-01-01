@@ -81,7 +81,68 @@ const HIDE_NATIVE_DOWNLOAD = `
       ].join('');
       var style=document.getElementById('yd-native-app-style');
       if(!style){style=document.createElement('style');style.id='yd-native-app-style';(document.head||document.documentElement).appendChild(style);}
-      if(style.textContent!==css) style.textContent=css;
+      var extraCss = [
+        'body.yd-native-app{background:#f4f8f5!important;color:#18392b!important}',
+        'body.yd-native-app .topbar{display:grid!important;grid-template-columns:52px minmax(0,1fr) auto!important;align-items:center!important;gap:10px!important;width:calc(100% - 20px)!important;max-width:760px!important;margin:10px auto!important;padding:9px 13px!important;border-radius:999px!important;border:1px solid #dcebe0!important;background:linear-gradient(115deg,#fff 0%,#f2faf4 55%,#e8f5eb 100%)!important;box-shadow:0 10px 28px rgba(27,83,53,.12),inset 0 1px 0 #fff!important}',
+        'body.yd-native-app .avatar-btn{width:46px!important;height:46px!important;border:2px solid #cde7d2!important;box-shadow:0 3px 12px rgba(30,90,54,.12)!important}',
+        'body.yd-native-app .addrbtn{min-width:0!important;min-height:44px!important;padding:9px 14px!important;border:1px solid #d8e9dc!important;border-radius:999px!important;background:#fff!important;color:#24563a!important;font-size:13px!important;font-weight:800!important;box-shadow:0 3px 10px rgba(25,75,45,.05)!important}',
+        'body.yd-native-app .addrbtn .ic{color:#39885a!important}',
+        'body.yd-native-app .points-pill{min-height:46px!important;padding:7px 13px!important;border:1px solid #f1d58c!important;border-radius:999px!important;background:linear-gradient(135deg,#fff5ce,#f8d879)!important;color:#684510!important;box-shadow:0 5px 15px rgba(190,143,45,.16)!important}',
+        'body.yd-native-app .points-star{width:26px!important;height:26px!important}',
+        'body.yd-native-app .subhead-bar{background:linear-gradient(180deg,#f4f8f5,#f4f8f5)!important;border:0!important;box-shadow:none!important}',
+        'body.yd-native-app .subhead{width:100%!important;max-width:none!important;min-height:66px!important;padding:8px 16px!important;background:#fff!important;border:1px solid #e3eee5!important;border-radius:0 0 24px 24px!important;box-shadow:0 7px 22px rgba(27,83,53,.07)!important}',
+        'body.yd-native-app .subhead .brand{color:#1d5034!important}',
+        'body.yd-native-app .subhead .brand .logo rect{fill:#28784d!important}',
+        'body.yd-native-app .subhead .brand .logo path{stroke:#eaffd0!important}',
+        'body.yd-native-app .wrap{width:100%!important;max-width:none!important;margin:0!important;padding:7px 10px calc(88px + env(safe-area-inset-bottom))!important}',
+        'body.yd-native-app #page-home>.nybanner{margin:3px 0 9px!important;padding:10px 12px!important;border-radius:16px!important}',
+        'body.yd-native-app #page-home>.hero{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important;margin:0 0 12px!important;padding:clamp(18px,4.8vw,26px)!important;min-height:0!important;border-radius:27px!important;border:1px solid #d9eadd!important;background:radial-gradient(circle at 90% 4%,rgba(190,229,148,.34),transparent 30%),linear-gradient(145deg,#fff 0%,#f1faf3 58%,#e4f4e8 100%)!important;box-shadow:0 14px 34px rgba(29,91,55,.10)!important;color:#173c29!important}',
+        'body.yd-native-app #page-home>.hero .eyebrow{background:#e8f6e9!important;border:1px solid #d2e9d4!important;color:#36784a!important}',
+        'body.yd-native-app #page-home>.hero h1{color:#173c29!important;font-size:clamp(34px,8.5vw,47px)!important;line-height:1!important;letter-spacing:-.055em!important}',
+        'body.yd-native-app #page-home>.hero p{color:#5d7464!important;font-size:14px!important;line-height:1.5!important}',
+        'body.yd-native-app #page-home>.hero .stats span{background:#fff!important;border:1px solid #e1eee3!important;color:#63786a!important;box-shadow:0 4px 12px rgba(35,90,55,.045)!important}',
+        'body.yd-native-app #page-home>.hero .stats b{color:#215b38!important}',
+        'body.yd-native-app #page-home>.hero .art{width:min(68%,240px)!important;max-height:142px!important;margin:-2px 0 -8px!important}',
+        'body.yd-native-app #page-home>.hero .cta .btn{min-height:54px!important;border-radius:18px!important;background:linear-gradient(120deg,#26764c,#4b9e68)!important;color:#fff!important;box-shadow:0 9px 20px rgba(38,118,76,.2)!important}',
+        'body.yd-native-app #page-home>.hero .trust button{background:#fff!important;border:1px solid #deebe0!important;color:#315d40!important;border-radius:15px!important}',
+        'body.yd-native-app #page-home>.section{margin:10px 0!important}',
+        'body.yd-native-app #page-home .head{margin-bottom:8px!important}',
+        'body.yd-native-app #page-home .head h2{font-size:22px!important;color:#1c4b31!important}',
+        'body.yd-native-app #page-home .acc{margin:7px 0!important;border:1px solid #e2ece4!important;border-radius:18px!important;background:#fff!important;box-shadow:0 5px 16px rgba(30,80,48,.045)!important}',
+        'body.yd-native-app #page-home .acc-head{min-height:64px!important;padding:11px 13px!important}',
+        'body.yd-native-app #page-account{min-height:calc(100dvh - 90px)!important}',
+        'body.yd-native-app #page-account>.section{min-height:calc(100dvh - 90px)!important;padding:4px 0 16px!important;margin:0!important}',
+        'body.yd-native-app #page-account #accountHeading{min-height:calc(100dvh - 160px)!important;margin:0 0 12px!important;padding:clamp(24px,7vw,40px)!important;border-radius:30px!important;border:1px solid #d7e9da!important;background:radial-gradient(circle at 92% 8%,rgba(192,230,151,.38),transparent 32%),linear-gradient(145deg,#fff,#eff9f1 62%,#e3f3e7)!important;color:#183d29!important;box-shadow:0 14px 34px rgba(29,91,55,.10)!important}',
+        'body.yd-native-app #page-account #accountHeading h2{color:#183d29!important;font-size:clamp(32px,8vw,44px)!important}',
+        'body.yd-native-app #page-account #accountHeading #welcome{color:#607767!important}',
+        'body.yd-native-app #page-account .account-action{min-height:58px!important;background:#fff!important;border:1px solid #deebe0!important;color:#24543a!important;box-shadow:0 5px 14px rgba(30,80,48,.05)!important;backdrop-filter:none!important}',
+        'body.yd-native-app #page-account .account-action .aa-ic{color:#388453!important}',
+        'body.yd-native-app #page-account .account-action.logout-action{background:#fff7f5!important;color:#a94f46!important;border-color:#f0d9d5!important}',
+        '#ydAndroidDownload,#ydInstallOverlay,#installModal,#installPrompt,#installBanner,.install-banner,.install-prompt,[data-install-prompt]{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}',
+        '@media(max-width:380px){body.yd-native-app .topbar{grid-template-columns:42px minmax(0,1fr) auto!important;gap:5px!important;padding:7px 8px!important}body.yd-native-app .avatar-btn{width:40px!important;height:40px!important}body.yd-native-app .addrbtn{padding:8px!important;font-size:11px!important}body.yd-native-app .points-pill{padding:6px 8px!important}body.yd-native-app #page-home>.hero{padding:17px!important;border-radius:23px!important}}'
+      ].join('');
+      if(style.textContent!==css+extraCss) style.textContent=css+extraCss;
+      function hideNativeOnly(){
+        ['ydAndroidDownload','ydInstallOverlay','installModal','installPrompt','installBanner'].forEach(function(id){
+          var n=document.getElementById(id);if(n){n.style.setProperty('display','none','important');n.setAttribute('aria-hidden','true');}
+        });
+        document.querySelectorAll('[onclick*="installApp"],[data-install-prompt],.install-banner,.install-prompt').forEach(function(n){
+          n.style.setProperty('display','none','important');n.setAttribute('aria-hidden','true');
+        });
+        document.querySelectorAll('button,a,[role="button"],.acc').forEach(function(n){
+          var t=(n.innerText||n.textContent||'').replace(/\\s+/g,' ').trim().toLowerCase();
+          if(t==='оформление'||t.indexOf('установить приложение')>=0||t.indexOf('скачать приложение')>=0){
+            var target=t==='оформление'?(n.closest('.acc')||n):n;
+            target.style.setProperty('display','none','important');target.setAttribute('aria-hidden','true');
+          }
+        });
+        var modal=document.getElementById('installModal');if(modal){modal.style.setProperty('display','none','important');modal.setAttribute('aria-hidden','true');}
+      }
+      hideNativeOnly();
+      if(window.__ydNativeObserver!==true){
+        window.__ydNativeObserver=true;
+        new MutationObserver(hideNativeOnly).observe(document.documentElement,{childList:true,subtree:true});
+      }
       Array.prototype.forEach.call(document.querySelectorAll('button,a,[role="button"]'),function(el){
         var label=(el.innerText||el.textContent||'').replace(/\\s+/g,' ').trim().toLowerCase();
         if(label==='оформление'){el.style.setProperty('display','none','important');el.setAttribute('aria-hidden','true');}
