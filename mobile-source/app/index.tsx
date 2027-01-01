@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, Linking, Platform, StyleSheet, Text, View } from 'react-native';
+import { Animated, BackHandler, Easing, Linking, Platform, StyleSheet, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import * as Notifications from 'expo-notifications';
 
@@ -24,7 +24,7 @@ const HIDE_NATIVE_DOWNLOAD = `
       if (!document.documentElement) return false;
       if (document.body) document.body.classList.add('yd-native-app');
       var css = [
-        '#ydAndroidDownload,#ydInstallOverlay{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}',
+        '#ydAndroidDownload,#ydInstallOverlay,#ydLaunch{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}',
         'body.yd-native-app .topbar{position:sticky!important;top:0!important;z-index:100!important;display:grid!important;grid-template-columns:46px minmax(0,1fr) auto!important;gap:8px!important;align-items:center!important;width:calc(100% - 16px)!important;box-sizing:border-box!important;margin:8px!important;padding:10px 12px!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:26px!important;background:linear-gradient(115deg,#102b27 0%,#174b3c 52%,#203b36 100%)!important;box-shadow:0 10px 28px rgba(13,49,38,.24),inset 0 1px 0 rgba(255,255,255,.14)!important}',
         'body.yd-native-app .avatar-btn{width:44px!important;height:44px!important;margin:0!important;border:2px solid rgba(220,255,198,.9)!important;border-radius:50%!important;box-shadow:0 4px 14px rgba(0,0,0,.2)!important}',
         'body.yd-native-app .addrbtn{min-width:0!important;min-height:42px!important;display:flex!important;gap:7px!important;align-items:center!important;justify-content:flex-start!important;box-sizing:border-box!important;padding:8px 11px!important;border:1px solid rgba(255,255,255,.17)!important;border-radius:999px!important;background:rgba(255,255,255,.11)!important;color:#fff!important;font-size:13px!important;font-weight:750!important}',
@@ -316,7 +316,26 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [progress, setProgress] = useState(0);
   const [failed, setFailed] = useState(false);
+  const floatOne = useRef(new Animated.Value(0)).current;
+  const floatTwo = useRef(new Animated.Value(0)).current;
+  const floatThree = useRef(new Animated.Value(0)).current;
+  const orbit = useRef(new Animated.Value(0)).current;
   const pushBusy = useRef(false);
+
+  useEffect(() => {
+    const floating = (value: Animated.Value, duration: number, delay: number) =>
+      Animated.loop(Animated.sequence([
+        Animated.delay(delay),
+        Animated.timing(value, { toValue: 1, duration, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        Animated.timing(value, { toValue: 0, duration, easing: Easing.inOut(Easing.sin), useNativeDriver: true })
+      ]));
+    const a = floating(floatOne, 1900, 0);
+    const b = floating(floatTwo, 2300, 280);
+    const c = floating(floatThree, 2100, 560);
+    const spin = Animated.loop(Animated.timing(orbit, { toValue: 1, duration: 12000, easing: Easing.linear, useNativeDriver: true }));
+    a.start(); b.start(); c.start(); spin.start();
+    return () => { a.stop(); b.stop(); c.stop(); spin.stop(); };
+  }, [floatOne, floatTwo, floatThree, orbit]);
   const pushToken = useRef<string | null>(null);
 
   const handleBack = useCallback(() => {
@@ -481,15 +500,31 @@ export default function App() {
       />
       {loading && (
         <View pointerEvents="none" style={styles.loading}>
-          <View style={styles.splashArt}>
-            <View style={styles.orbMint} />
-            <View style={styles.orbGold} />
-            <View style={styles.mark}><Text style={styles.markText}>⌂</Text><View style={styles.markLeaf} /></View>
+          <View style={styles.splashGlowTop} />
+          <View style={styles.splashGlowBottom} />
+          <Animated.View style={[styles.orbitRing, { transform: [{ rotate: orbit.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }]} />
+          <Animated.View style={[styles.illustrationCard, styles.illustrationHome, { transform: [{ translateY: floatOne.interpolate({ inputRange: [0, 1], outputRange: [8, -13] }) }, { rotate: '-8deg' }] }]}>
+            <View style={styles.houseRoof}><View style={styles.roofLeft} /><View style={styles.roofRight} /></View>
+            <View style={styles.houseBody}><View style={styles.houseWindow} /><View style={styles.houseDoor} /></View>
+            <View style={styles.houseBase} />
+          </Animated.View>
+          <Animated.View style={[styles.illustrationCard, styles.illustrationSparkle, { transform: [{ translateY: floatTwo.interpolate({ inputRange: [0, 1], outputRange: [-8, 12] }) }, { rotate: '9deg' }] }]}>
+            <View style={styles.sparkleMain}><View style={styles.sparkleCore} /></View>
+            <View style={styles.sparkleSmall} />
+            <View style={styles.sparkleDot} />
+          </Animated.View>
+          <Animated.View style={[styles.illustrationCard, styles.illustrationClean, { transform: [{ translateY: floatThree.interpolate({ inputRange: [0, 1], outputRange: [9, -12] }) }, { rotate: '7deg' }] }]}>
+            <View style={styles.bottleCap} /><View style={styles.bottleNeck} /><View style={styles.bottleBody}><View style={styles.bottleLabel}><View style={styles.bottleLine} /><View style={styles.bottleLineShort} /></View></View>
+            <View style={styles.cleanShine} />
+          </Animated.View>
+          <View style={styles.splashCenter}>
+            <View style={styles.brandMark}><View style={styles.brandRoofLeft} /><View style={styles.brandRoofRight} /><View style={styles.brandDoor} /><View style={styles.brandLeaf} /></View>
+            <Text style={styles.brand}>Ясный Дом</Text>
+            <Text style={styles.tagline}>Пространство чистоты и заботы</Text>
+            <View style={styles.loadingTrack}><View style={[styles.loadingFill, { width: `${Math.max(7, progress * 100)}%` }]} /></View>
+            <Text style={styles.loadingHint}>{progress > 0.88 ? 'Почти готово' : 'Создаём уют вокруг вас'}</Text>
           </View>
-          <Text style={styles.brand}>Ясный Дом</Text>
-          <Text style={styles.tagline}>Пространство чистоты и заботы</Text>
-          <ActivityIndicator color="#2D9B70" size="large" style={styles.spinner} />
-          <View style={styles.track}><View style={[styles.fill, { width: `${Math.max(8, progress * 100)}%` }]} /></View>
+          <View style={styles.splashFoot}><View style={styles.footDot} /><Text style={styles.footText}>ЗАГРУЗКА ПРИЛОЖЕНИЯ</Text><View style={styles.footDot} /></View>
         </View>
       )}
       {failed && !loading && (
@@ -505,18 +540,46 @@ export default function App() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#F5F8F5' },
-  loading: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F5F8F5' },
-  splashArt: { width: 156, height: 156, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
-  orbMint: { position: 'absolute', width: 150, height: 150, borderRadius: 75, backgroundColor: '#DDF5E7', opacity: 0.9 },
-  orbGold: { position: 'absolute', width: 112, height: 112, borderRadius: 56, backgroundColor: '#FCE8B5', opacity: 0.72, transform: [{ translateX: 26 }, { translateY: -24 }] },
-  mark: { width: 88, height: 88, borderRadius: 29, backgroundColor: '#176B50', alignItems: 'center', justifyContent: 'center', shadowColor: '#176B50', shadowOpacity: 0.22, shadowRadius: 18, shadowOffset: { width: 0, height: 9 }, elevation: 8 },
-  markText: { color: '#FFFFFF', fontSize: 52, fontWeight: '500', lineHeight: 65, marginTop: -4 },
-  markLeaf: { position: 'absolute', width: 13, height: 22, borderRadius: 13, backgroundColor: '#C8F27B', right: 20, top: 20, transform: [{ rotate: '35deg' }] },
-  brand: { color: '#173D32', fontSize: 29, fontWeight: '900', marginTop: 14, letterSpacing: -0.8 },
-  tagline: { color: '#72877B', fontSize: 13, fontWeight: '600', marginTop: 7 },
-  spinner: { marginTop: 28 },
-  track: { width: 168, height: 5, borderRadius: 5, backgroundColor: '#DCEFE2', marginTop: 18, overflow: 'hidden' },
-  fill: { height: 5, borderRadius: 5, backgroundColor: '#36A878' },
+  loading: { ...StyleSheet.absoluteFillObject, zIndex: 999, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: '#F3F8F3' },
+  splashGlowTop: { position: 'absolute', width: 360, height: 360, borderRadius: 180, top: -150, right: -130, backgroundColor: '#DDF3D9', opacity: 0.9 },
+  splashGlowBottom: { position: 'absolute', width: 330, height: 330, borderRadius: 165, bottom: -155, left: -135, backgroundColor: '#E8E1FA', opacity: 0.8 },
+  orbitRing: { position: 'absolute', width: 300, height: 300, borderRadius: 150, borderWidth: 1, borderColor: 'rgba(43,126,82,0.12)', borderStyle: 'dashed' },
+  illustrationCard: { position: 'absolute', width: 94, height: 94, borderRadius: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.94)', borderWidth: 1, borderColor: '#E0ECE2', shadowColor: '#174D38', shadowOpacity: 0.13, shadowRadius: 18, shadowOffset: { width: 0, height: 9 }, elevation: 8 },
+  illustrationHome: { top: '19%', left: '7%' },
+  illustrationSparkle: { top: '17%', right: '8%', width: 82, height: 82, borderRadius: 25, backgroundColor: '#FFF9E8', borderColor: '#F3E7C8' },
+  illustrationClean: { bottom: '21%', right: '8%', width: 88, height: 88, borderRadius: 26, backgroundColor: '#F0F6FF', borderColor: '#DCE8F8' },
+  houseRoof: { position: 'absolute', top: 20, width: 49, height: 27, alignItems: 'center', justifyContent: 'center' },
+  roofLeft: { position: 'absolute', width: 31, height: 6, borderRadius: 4, backgroundColor: '#2C8A5D', left: 0, top: 9, transform: [{ rotate: '-39deg' }] },
+  roofRight: { position: 'absolute', width: 31, height: 6, borderRadius: 4, backgroundColor: '#2C8A5D', right: 0, top: 9, transform: [{ rotate: '39deg' }] },
+  houseBody: { position: 'absolute', width: 44, height: 35, bottom: 17, borderRadius: 5, backgroundColor: '#DDF2E3', borderWidth: 2, borderColor: '#2C8A5D', alignItems: 'center', justifyContent: 'flex-end' },
+  houseWindow: { position: 'absolute', left: 6, top: 7, width: 11, height: 11, borderRadius: 3, backgroundColor: '#A8D8F1', borderWidth: 1, borderColor: '#5A9AB8' },
+  houseDoor: { width: 12, height: 22, borderTopLeftRadius: 5, borderTopRightRadius: 5, backgroundColor: '#8AC79B', borderWidth: 1, borderColor: '#2C8A5D' },
+  houseBase: { position: 'absolute', bottom: 13, width: 55, height: 3, borderRadius: 2, backgroundColor: '#9CCDA8' },
+  sparkleMain: { width: 39, height: 39, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F6D77F', borderRadius: 12, transform: [{ rotate: '45deg' }] },
+  sparkleCore: { width: 15, height: 15, borderRadius: 5, backgroundColor: '#FFF9DF' },
+  sparkleSmall: { position: 'absolute', width: 12, height: 12, borderRadius: 4, backgroundColor: '#D8EFA0', top: 13, right: 13, transform: [{ rotate: '45deg' }] },
+  sparkleDot: { position: 'absolute', width: 6, height: 6, borderRadius: 3, backgroundColor: '#E9B95A', bottom: 15, left: 15 },
+  bottleCap: { position: 'absolute', top: 14, width: 18, height: 8, borderTopLeftRadius: 4, borderTopRightRadius: 4, backgroundColor: '#2C8AAB' },
+  bottleNeck: { position: 'absolute', top: 21, width: 20, height: 11, backgroundColor: '#A9D9F0', borderWidth: 1.5, borderColor: '#4C9DBD' },
+  bottleBody: { position: 'absolute', top: 29, width: 40, height: 46, borderRadius: 11, backgroundColor: '#BFE6F6', borderWidth: 1.5, borderColor: '#4C9DBD', alignItems: 'center', justifyContent: 'center' },
+  bottleLabel: { width: 28, height: 22, borderRadius: 6, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', gap: 4 },
+  bottleLine: { width: 17, height: 3, borderRadius: 2, backgroundColor: '#62AFC8' },
+  bottleLineShort: { width: 11, height: 3, borderRadius: 2, backgroundColor: '#A4D9A7' },
+  cleanShine: { position: 'absolute', top: 32, right: 20, width: 7, height: 7, borderRadius: 4, backgroundColor: '#FFFFFF' },
+  splashCenter: { width: '100%', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 28, marginTop: 10 },
+  brandMark: { width: 108, height: 108, borderRadius: 36, backgroundColor: '#176B50', alignItems: 'center', justifyContent: 'center', shadowColor: '#176B50', shadowOpacity: 0.24, shadowRadius: 24, shadowOffset: { width: 0, height: 12 }, elevation: 12, marginBottom: 20 },
+  brandRoofLeft: { position: 'absolute', width: 42, height: 8, borderRadius: 5, backgroundColor: '#D7FF9A', top: 34, left: 17, transform: [{ rotate: '-39deg' }] },
+  brandRoofRight: { position: 'absolute', width: 42, height: 8, borderRadius: 5, backgroundColor: '#D7FF9A', top: 34, right: 17, transform: [{ rotate: '39deg' }] },
+  brandDoor: { position: 'absolute', width: 32, height: 39, bottom: 17, borderTopLeftRadius: 9, borderTopRightRadius: 9, backgroundColor: '#E8F7E8', borderWidth: 2, borderColor: '#BCEB9C' },
+  brandLeaf: { position: 'absolute', width: 12, height: 20, borderRadius: 12, backgroundColor: '#BFEA7B', top: 22, right: 22, transform: [{ rotate: '38deg' }] },
+  brand: { color: '#173D32', fontSize: 31, fontWeight: '900', marginTop: 0, letterSpacing: -1 },
+  tagline: { color: '#72877B', fontSize: 13, fontWeight: '600', marginTop: 8, letterSpacing: 0.15 },
+  loadingTrack: { width: 190, height: 6, borderRadius: 6, backgroundColor: '#DCEFE2', marginTop: 34, overflow: 'hidden' },
+  loadingFill: { height: 6, borderRadius: 6, backgroundColor: '#36A878' },
+  loadingHint: { color: '#789084', fontSize: 12, fontWeight: '700', marginTop: 13, letterSpacing: 0.2 },
+  splashFoot: { position: 'absolute', bottom: 36, flexDirection: 'row', alignItems: 'center', gap: 9 },
+  footDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: '#9BCDA5' },
+  footText: { color: '#91A89A', fontSize: 9, fontWeight: '800', letterSpacing: 2.2 },
   web: { flex: 1, backgroundColor: '#F5F8F5' },
   error: { ...StyleSheet.absoluteFillObject, backgroundColor: '#F5F8F5', alignItems: 'center', justifyContent: 'center', padding: 28 },
   errorTitle: { color: '#173D32', fontSize: 21, fontWeight: '900', textAlign: 'center' },
