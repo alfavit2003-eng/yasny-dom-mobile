@@ -136,6 +136,17 @@ const HIDE_NATIVE_DOWNLOAD = `
         'body.yd-native-app .avatar-btn .ic,body.yd-native-app .avatar-btn svg{width:22px!important;height:22px!important;color:#28784d!important}',
         'body.yd-native-app #bnav [data-nav="account"] .ic{width:21px!important;height:21px!important;stroke-width:1.8!important}',
         'body.yd-native-app .legacy-account-menu,body.yd-native-app .old-account-menu,body.yd-native-app [id*="legacyAccount"],body.yd-native-app [data-legacy-account]{display:none!important}',
+
+        'body.yd-native-app footer{margin:4px 0 0!important;padding:8px 10px calc(8px + env(safe-area-inset-bottom))!important;min-height:0!important;gap:5px!important;line-height:1.25!important;border-radius:14px 14px 0 0!important}',
+        'body.yd-native-app footer *{margin-top:2px!important;margin-bottom:2px!important;line-height:1.25!important}',
+        'body.yd-native-app .wrap{padding-bottom:calc(6px + env(safe-area-inset-bottom))!important}',
+        'body.yd-native-app #page-home>.hero{width:calc(100% - 6px)!important;max-width:760px!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box!important;justify-items:center!important;text-align:center!important}',
+        'body.yd-native-app #page-home>.hero h1,body.yd-native-app #page-home>.hero p{width:100%!important;text-align:center!important;margin-left:auto!important;margin-right:auto!important}',
+        'body.yd-native-app #page-home>.hero .eyebrow{justify-self:center!important}',
+        'body.yd-native-app #page-home>.hero .stats,body.yd-native-app #page-home>.hero .cta,body.yd-native-app #page-home>.hero .trust{width:100%!important}',
+        'body.yd-native-app #page-home>.hero .art{justify-self:center!important}',
+        'body.yd-native-app #page-account #accountHeading{display:none!important}',
+        'body.yd-native-app #page-account #clientPanel{display:block!important;visibility:visible!important;opacity:1!important}',
       ].join('');
       if(style.textContent!==css+extraCss) style.textContent=css+extraCss;
       function setupNativeAuthGate(){
