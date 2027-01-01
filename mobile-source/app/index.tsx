@@ -158,6 +158,9 @@ const HIDE_NATIVE_DOWNLOAD = `
         'body.yd-native-app #page-home>.hero .art{justify-self:center!important}',
         'body.yd-native-app #page-account #accountHeading{display:none!important}',
         'body.yd-native-app #page-account #clientPanel{display:block!important;visibility:visible!important;opacity:1!important}',
+        'body.yd-native-app button,body.yd-native-app [role="button"],body.yd-native-app .btn,body.yd-native-app .account-action{box-sizing:border-box!important;height:auto!important;min-height:44px!important;max-height:none!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.22!important;padding-top:max(10px,.55em)!important;padding-bottom:max(10px,.55em)!important}',
+        'body.yd-native-app button *,body.yd-native-app [role="button"] *,body.yd-native-app .btn *,body.yd-native-app .account-action *{box-sizing:border-box!important;white-space:inherit!important;overflow-wrap:anywhere!important;max-width:100%!important}',
+        'body.yd-native-app button,body.yd-native-app [role="button"],body.yd-native-app .btn{overflow-wrap:anywhere!important;word-break:normal!important}',
       ].join('');
       if(style.textContent!==css+extraCss) style.textContent=css+extraCss;
       function setupNativeAuthGate(){
