@@ -1,10 +1,10 @@
-name: Build Android APK
+name: Build and publish Android APK
 
 on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -66,10 +66,22 @@ jobs:
           chmod +x ./gradlew
           ./gradlew assembleDebug --no-daemon
 
-      - name: Upload APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: yasny-dom-android-apk
           path: ./source/yasny-dom-mobile/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish public GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-test-v1.0.${{ github.run_number }}
+          name: Ясный Дом — Android (тестовая сборка ${{ github.run_number }})
+          body: |
+            Тестовая debug-сборка приложения «Ясный Дом» для Android.
+            Это не production-релиз и не сборка для Google Play.
+          draft: false
+          prerelease: true
+          files: ./source/yasny-dom-mobile/android/app/build/outputs/apk/debug/app-debug.apk
