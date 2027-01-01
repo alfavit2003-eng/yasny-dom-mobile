@@ -1,0 +1,28 @@
+{
+  "project_info": {
+    "project_number": "124616433503",
+    "project_id": "yasni-8b119",
+    "storage_bucket": "yasni-8b119.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:124616433503:android:908f3b30e193775862e0ea",
+        "android_client_info": {
+          "package_name": "by.yasnydom.mobile"
+        }
+      },
+      "api_key": [
+        {
+          "current_key": "AIzaSyAcUOPlHVz3iPRW5gxsCy7ym1hvq-ZHukE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
