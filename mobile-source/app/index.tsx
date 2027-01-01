@@ -3,6 +3,7 @@ import { ActivityIndicator, BackHandler, Linking, Platform, StyleSheet, Text, Vi
 import { WebView } from 'react-native-webview';
 import * as Notifications from 'expo-notifications';
 
+// Android polish bundle: adaptive login gate, responsive buttons, and refreshed startup screen.
 const SITE_URL = 'https://yasny-dom.onrender.com/';
 const SITE_HOST = 'yasny-dom.onrender.com';
 const PUSH_IDENTITY_BRIDGE = `
