@@ -183,9 +183,41 @@ const HIDE_NATIVE_DOWNLOAD = `
           window.page('account');
           return result;
         };
-        document.body.classList.add('yd-native-auth-locked');
-        originalLogout();
-        window.page('account');
+        // Preserve the saved login. Only first-time or explicitly logged-out
+        // users should see the inline authentication screen.
+        var currentSession = null;
+        var masterSession = null;
+        try {
+          currentSession = (typeof session !== 'undefined' && session) || window.session || null;
+          masterSession = (typeof MS !== 'undefined' && MS.session) || window.MS?.session || null;
+        } catch (e) {}
+        if (currentSession && currentSession.role === 'master') masterSession = currentSession;
+        if (masterSession && typeof window.openMasterApp === 'function') {
+          document.body.classList.remove('yd-native-auth-locked');
+          window.openMasterApp(masterSession === currentSession ? currentSession : undefined);
+        } else if (currentSession && currentSession.phone) {
+          document.body.classList.remove('yd-native-auth-locked');
+          if (typeof window.renderChrome === 'function') window.renderChrome();
+          window.page('home');
+        } else {
+          document.body.classList.add('yd-native-auth-locked');
+          window.page('account');
+        }
+        var originalMsLogout = window.msLogout;
+        if (typeof originalMsLogout === 'function' && !originalMsLogout.__ydNativeWrapped) {
+          var wrappedMsLogout = function() {
+            var result = originalMsLogout.apply(this, arguments);
+            var active = null;
+            try { active = (typeof session !== 'undefined' && session) || window.session || null; } catch (e) {}
+            if (!active || !active.phone) {
+              document.body.classList.add('yd-native-auth-locked');
+              window.page('account');
+            }
+            return result;
+          };
+          wrappedMsLogout.__ydNativeWrapped = true;
+          window.msLogout = wrappedMsLogout;
+        }
         return true;
       }
       function hideNativeOnly(){
