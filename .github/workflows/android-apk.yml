@@ -53,6 +53,10 @@ jobs:
         working-directory: ./source/yasny-dom-mobile
         run: npm install
 
+      - name: Install Expo Router native dependencies
+        working-directory: ./source/yasny-dom-mobile
+        run: npx expo install expo-linking expo-constants expo-system-ui
+
       - name: Generate branded Android icon and splash assets
         working-directory: ./source/yasny-dom-mobile
         run: |
