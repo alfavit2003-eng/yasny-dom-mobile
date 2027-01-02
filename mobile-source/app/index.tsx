@@ -567,7 +567,7 @@ export default function App() {
       <WebView
         ref={web}
         source={{ uri: SITE_URL }}
-        userAgent={'Mozilla/5.0 (Linux; Android 10; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36 YasnyDomAndroidApp/1'}
+        userAgent={'Mozilla/5.0 (Linux; Android 10; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36 YasnyDomAndroidApp/1.7.4'}
         style={styles.web}
         originWhitelist={['*']}
         javaScriptEnabled
