@@ -86,7 +86,7 @@ jobs:
             const p = JSON.parse(fs.readFileSync('app.json', 'utf8'));
             p.expo.icon = 'assets/icon.png';
             p.expo.splash = { image: 'assets/splash.png', resizeMode: 'contain', backgroundColor: '#176B50' };
-            p.expo.android.adaptiveIcon = { foregroundImage: 'assets/adaptive-icon.png', backgroundColor: '#F5F8F5' };
+            p.expo.android.adaptiveIcon = { foregroundImage: 'assets/adaptive-icon.png', backgroundColor: '#176B50' };
             fs.writeFileSync('app.json', JSON.stringify(p, null, 2) + '\n');
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
@@ -125,7 +125,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: yasny-dom-android-apk
-          path: "./Ясный Дом.apk"
+          path: "./Yasny Dom.apk"
           if-no-files-found: error
           retention-days: 30
 
@@ -139,4 +139,4 @@ jobs:
             Это не production-релиз и не сборка для Google Play.
           draft: false
           prerelease: true
-          files: "./Ясный Дом.apk"
+          files: "./Yasny Dom.apk"
