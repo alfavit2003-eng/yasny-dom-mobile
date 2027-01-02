@@ -117,6 +117,7 @@ export async function subscribeWorkshopChanges(onChange: (table: string) => void
     .on('postgres_changes', { event: '*', schema: 'public', table: 'yd_shifts' }, () => onChange('shifts'))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'yd_ops' }, () => onChange('ops'))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'yd_photos' }, () => onChange('photos'))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'yd_notifications' }, () => onChange('notifications'))
     .subscribe();
   return () => { void supabase.removeChannel(channel); };
 }
@@ -308,6 +309,8 @@ export async function flushPendingActions() {
         await recordInventoryMovementDetailed(action.session, action.item, Number(action.quantity), action.movement, action.orderId, action.note);
       } else if (action.type === 'photo') {
         await uploadOrderPhoto(action.session, action.order, action.uri, action.kind);
+      } else if (action.type === 'arrival') {
+        await saveWorkshopOperation({ code: action.code, kind: 'arrival', masterId: action.masterId, status: 'recorded', payload: action.payload });
       }
       synced += 1;
     } catch {
