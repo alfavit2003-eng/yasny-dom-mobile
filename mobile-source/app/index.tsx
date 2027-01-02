@@ -462,13 +462,15 @@ export default function App() {
       await Notifications.setNotificationChannelAsync('yd_default', { name: 'Уведомления Ясный Дом', importance: Notifications.AndroidImportance.HIGH, vibrationPattern: [0, 250, 150, 250], lightColor: '#1B6A50' });
       const tokenResult = await Notifications.getDevicePushTokenAsync();
       const token = String(tokenResult.data || '');
-      if (!token || token === pushToken.current) return;
+      const registrationKey = [token, identity.phone, identity.role, identity.credential_hash].join('|');
+      // A device can switch between client and master accounts. Re-register the same FCM token for each identity.
+      if (!token || registrationKey === pushToken.current) return;
       const response = await fetch('https://svmwjpotccphbjhjesma.supabase.co/functions/v1/yd-push', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'register_fcm', ...identity, fcm_token: token, user_agent: 'Ясный Дом Android APK' })
       });
       const result = await response.json();
-      if (response.ok && result.ok) pushToken.current = token;
+      if (response.ok && result.ok) pushToken.current = registrationKey;
     } catch (e) { /* Push registration must never interrupt app startup or WebView use. */ }
     finally { pushBusy.current = false; }
   }, []);
