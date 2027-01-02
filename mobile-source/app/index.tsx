@@ -319,6 +319,13 @@ const HIDE_NATIVE_DOWNLOAD = `
         'body.yd-native-app .subhead{margin-top:0!important;margin-bottom:0!important;transform:none!important}',
         'body.yd-native-app .topbar+.subhead-bar{margin-top:0!important;padding-top:0!important}',
         'body.yd-native-app .subhead-bar .subhead{margin-top:0!important}',
+        // v1.7.127 account fix: keep a single client account panel and restore working bottom navigation after login.
+        'body.yd-native-app.yd-native-account-page:not(.yd-native-auth-locked) #page-account #accountHeading{display:none!important;visibility:hidden!important;pointer-events:none!important;height:0!important;margin:0!important;padding:0!important;overflow:hidden!important}',
+        'body.yd-native-app.yd-native-account-page:not(.yd-native-auth-locked) #page-account #clientPanel{display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;margin-top:0!important}',
+        'body.yd-native-app.yd-native-account-page:not(.yd-native-auth-locked) #bnav,body.yd-native-app.yd-native-account-page:not(.yd-native-auth-locked) nav#bnav{display:grid!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;height:auto!important;min-height:82px!important;z-index:9999!important}',
+        'body.yd-native-app.yd-native-account-page:not(.yd-native-auth-locked) #page-account>.section{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}',
+        'body.yd-native-app.yd-native-account-page:not(.yd-native-auth-locked) #bnav>button{pointer-events:auto!important;visibility:visible!important}',
+        'body.yd-native-app.yd-native-auth-locked #bnav,body.yd-native-app.yd-native-auth-locked nav#bnav{display:none!important;visibility:hidden!important;pointer-events:none!important}',
       ].join('');
       if(style.textContent!==css+extraCss) style.textContent=css+extraCss;
       function setupNativeAuthGate(){
