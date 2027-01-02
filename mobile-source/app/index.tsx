@@ -332,6 +332,29 @@ const HIDE_NATIVE_DOWNLOAD = `
         return true;
       }
       function hideNativeOnly(){
+        // Android-only: remove the green workshop welcome/empty-orders greeting.
+        // The website remains untouched; match the exact wording in the rendered workshop UI.
+        try {
+          var candidates = Array.prototype.slice.call(document.querySelectorAll('#msApp *')).filter(function(el){
+            if(!el.children.length) return false;
+            var t=(el.innerText||el.textContent||'').replace(/\\s+/g,' ').trim().toLowerCase();
+            return t.indexOf('здесь будут заказы')>=0 || t.indexOf('здесь будут ваши заказы')>=0;
+          });
+          candidates.sort(function(a,b){return (a.innerText||'').length-(b.innerText||'').length;});
+          if(candidates.length){
+            var target=candidates[0];
+            for(var level=0;level<5&&target&&target!==document.getElementById('msApp');level++,target=target.parentElement){
+              if(!target)break;
+              var bg='';
+              try{bg=getComputedStyle(target).backgroundColor+' '+getComputedStyle(target).backgroundImage;}catch(e){}
+              if(/(rgb\\(\\s*\\d{1,3}\\s*,\\s*(1[0-9]{2}|[2-9]\\d{2})\\s*,\\s*\\d{1,3}|linear-gradient|radial-gradient)/i.test(bg)){
+                target.style.setProperty('display','none','important');
+                target.setAttribute('aria-hidden','true');
+                break;
+              }
+            }
+          }
+        } catch(e) {}
         ['ydAndroidDownload','ydInstallOverlay','installModal','installPrompt','installBanner'].forEach(function(id){
           var n=document.getElementById(id);if(n){n.style.setProperty('display','none','important');n.setAttribute('aria-hidden','true');}
         });
