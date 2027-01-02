@@ -317,3 +317,9 @@ export async function flushPendingActions() {
   await AsyncStorage.setItem(key, JSON.stringify(remaining));
   return { synced, pending: remaining.length };
 }
+
+export async function loadWorkshopMaster(id: string) {
+  const { data, error } = await supabase.from('yd_masters').select('*').eq('id', id).maybeSingle();
+  if (error) throw error;
+  return data || null;
+}
