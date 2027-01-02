@@ -77,7 +77,7 @@ export async function uploadOrderPhoto(session: WorkshopSession, order: Row, uri
     caption: kind === 'before' ? 'Фото до выполнения' : kind === 'after' ? 'Фото после выполнения' : 'Фотоотчёт мастера',
     author: session.name,
     url: publicData.publicUrl,
-    ts: new Date().toISOString(),
+    ts: Date.now(),
   });
   if (error) throw error;
   return publicData.publicUrl;
@@ -113,7 +113,7 @@ export async function saveWorkshopOperation(input: {
     date: payload.date,
     status: payload.status,
     payload,
-    updated_at: new Date().toISOString(),
+    updated_at: Date.now(),
   }, { onConflict: 'code' });
   if (error) throw error;
   return payload;
