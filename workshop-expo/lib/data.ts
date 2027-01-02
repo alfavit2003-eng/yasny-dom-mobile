@@ -117,3 +117,51 @@ export async function subscribeWorkshopChanges(onChange: (table: string) => void
     .subscribe();
   return () => { void supabase.removeChannel(channel); };
 }
+
+
+export const ORDER_LIFECYCLE = ['Новая', 'Подтверждена', 'В пути', 'На месте', 'В работе', 'Завершена'] as const;
+
+export async function recordOrderEvent(session: WorkshopSession, order: Row, status: string) {
+  return saveWorkshopOperation({
+    code: `order-event:${order.id}:${Date.now()}`,
+    kind: 'order_event',
+    masterId: session.id,
+    status: 'recorded',
+    payload: { orderId: String(order.id), orderCode: String(order.id), status, actor: session.name, actorRole: session.role },
+  });
+}
+
+export async function requestMasterPayout(session: WorkshopSession, amount: number, note = '') {
+  if (!Number.isFinite(amount) || amount <= 0) throw new Error('Укажите сумму больше нуля');
+  return saveWorkshopOperation({
+    code: `payout-request:${session.id}:${Date.now()}`,
+    kind: 'payout',
+    masterId: session.id,
+    status: 'pending',
+    payload: { amount, currency: 'BYN', note, requestedBy: session.name, requestedAt: new Date().toISOString() },
+  });
+}
+
+export async function recordInventoryMovement(session: WorkshopSession, item: Row, quantity: number, movement: 'issue' | 'consume' | 'writeoff', note = '') {
+  if (!Number.isFinite(quantity) || quantity <= 0) throw new Error('Количество должно быть больше нуля');
+  return saveWorkshopOperation({
+    code: `stock:${movement}:${session.id}:${item.id}:${Date.now()}`,
+    kind: 'inventory_movement',
+    masterId: session.id,
+    status: 'recorded',
+    payload: {
+      itemId: String(item.id), itemName: String(item.name || item.title || 'Материал'),
+      quantity, movement, unit: item.unit || 'шт.', note, actor: session.name,
+    },
+  });
+}
+
+export async function loadWorkshopActivity(session: WorkshopSession) {
+  let query = supabase.from('yd_ops').select('*')
+    .in('kind', ['order_event', 'inventory_movement', 'payout'])
+    .order('updated_at', { ascending: false }).limit(300);
+  if (session.role !== 'admin') query = query.eq('master_id', session.id);
+  const { data, error } = await query;
+  if (error) throw error;
+  return data || [];
+}
