@@ -41,3 +41,27 @@ export async function updateOrderStatus(id: string, status: string) {
   const { error } = await supabase.from('yd_orders').update({ status, updated_at: new Date().toISOString() }).eq('id', id);
   if (error) throw error;
 }
+
+export async function uploadOrderPhoto(session: WorkshopSession, order: Row, uri: string, kind = 'work') {
+  const response = await fetch(uri);
+  const blob = await response.blob();
+  const ext = (uri.split('?')[0].split('.').pop() || 'jpg').toLowerCase();
+  const safeExt = ['jpg', 'jpeg', 'png', 'webp'].includes(ext) ? ext : 'jpg';
+  const path = `workshop/${session.id}/${String(order.id)}/${Date.now()}.${safeExt}`;
+  const contentType = safeExt === 'png' ? 'image/png' : safeExt === 'webp' ? 'image/webp' : 'image/jpeg';
+  const { error: uploadError } = await supabase.storage.from('Photos').upload(path, blob, { contentType, upsert: false });
+  if (uploadError) throw uploadError;
+  const { data: publicData } = supabase.storage.from('Photos').getPublicUrl(path);
+  const { error } = await supabase.from('yd_photos').insert({
+    order_id: order.id,
+    client_phone: order.client_phone || null,
+    master_id: session.id,
+    kind,
+    caption: kind === 'before' ? 'Фото до выполнения' : kind === 'after' ? 'Фото после выполнения' : 'Фотоотчёт мастера',
+    author: session.name,
+    url: publicData.publicUrl,
+    ts: new Date().toISOString(),
+  });
+  if (error) throw error;
+  return publicData.publicUrl;
+}
