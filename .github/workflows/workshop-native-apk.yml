@@ -1,0 +1,129 @@
+name: Build Ясный Дом — Новая Мастерская APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'workshop-expo/**'
+      - 'android-assets/workshop-icon.svg'
+      - '.github/workflows/workshop-native-apk.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: workshop-expo/package.json
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android SDK
+        run: |
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)"
+          test -n "$SDKMANAGER"
+          echo "SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Install dependencies
+        working-directory: workshop-expo
+        run: npm install
+
+      - name: Generate workshop-only Android artwork
+        working-directory: workshop-expo
+        run: |
+          npm install --no-save --legacy-peer-deps sharp
+          mkdir -p assets
+          node - <<'NODE'
+          const sharp = require('sharp');
+          const fs = require('fs');
+          const svg = fs.readFileSync('../android-assets/workshop-icon.svg');
+          (async () => {
+            await sharp(svg).resize(1024, 1024).png().toFile('assets/icon.png');
+            await sharp(svg).resize(1024, 1024).png().toFile('assets/adaptive-icon.png');
+            const splash = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024"><rect width="1024" height="1024" fill="#0B1530"/><image href="data:image/svg+xml;base64,' + svg.toString('base64') + '" x="120" y="120" width="784" height="784"/></svg>');
+            await sharp(splash).png().toFile('assets/splash.png');
+            const p = JSON.parse(fs.readFileSync('app.json', 'utf8'));
+            p.expo.icon = 'assets/icon.png';
+            p.expo.splash = { image: 'assets/splash.png', resizeMode: 'contain', backgroundColor: '#0B1530' };
+            p.expo.android.adaptiveIcon = { foregroundImage: 'assets/adaptive-icon.png', backgroundColor: '#0B1530' };
+            fs.writeFileSync('app.json', JSON.stringify(p, null, 2) + '\n');
+          })().catch(e => { console.error(e); process.exit(1); });
+          NODE
+
+      - name: TypeScript validation
+        working-directory: workshop-expo
+        run: npm test
+
+      - name: Generate standalone Android project
+        working-directory: workshop-expo
+        run: npx expo prebuild --platform android --no-install --non-interactive
+
+      - name: Bundle native app
+        working-directory: workshop-expo
+        run: |
+          mkdir -p android/app/src/main/assets
+          npx expo export:embed --platform android --dev false --entry-file node_modules/expo-router/entry --bundle-output android/app/src/main/assets/index.android.bundle --assets-dest android/app/src/main/res
+          test -s android/app/src/main/assets/index.android.bundle
+
+      - name: Build standalone APK
+        working-directory: workshop-expo/android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew clean assembleDebug --no-daemon
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          unzip -l "$APK" | grep -E 'assets/index.android.bundle|res/mipmap'
+
+      - name: Verify APK has no client app bundle
+        working-directory: workshop-expo/android
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          unzip -p "$APK" assets/index.android.bundle > /tmp/workshop.bundle
+          if grep -aE 'page-home|page-booking|yd-native-app|YasnyDomAndroidApp/1' /tmp/workshop.bundle; then
+            echo "Client application markers unexpectedly found in the workshop bundle"
+            exit 1
+          fi
+          echo "Workshop bundle verified: no client application entry or WebView source."
+
+      - name: Rename APK
+        run: cp workshop-expo/android/app/build/outputs/apk/debug/app-debug.apk Yasny.Dom.Workshop.Native.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: yasny-dom-workshop-native-apk
+          path: Yasny.Dom.Workshop.Native.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish workshop prerelease
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: workshop-native-v1.0.${{ github.run_number }}
+          name: Ясный Дом — Новая Мастерская 1.0 (сборка ${{ github.run_number }})
+          body: |
+            Самостоятельное Expo / React Native приложение мастерской.
+            Не использует клиентский APK, клиентский WebView или клиентские исходники.
+            Подключается к существующей базе Supabase.
+            Тестовая debug-сборка.
+          draft: false
+          prerelease: true
+          files: Yasny.Dom.Workshop.Native.apk
