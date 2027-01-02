@@ -1,3 +1,4 @@
+// Build refresh 2027-01-02: preserve the current website/WebView integration for regression testing.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, BackHandler, Easing, Linking, Platform, StyleSheet, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
