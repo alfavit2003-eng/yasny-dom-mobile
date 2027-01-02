@@ -41,3 +41,9 @@ Expo EAS и `EXPO_TOKEN` текущему workflow не требуются.
 - APK-only визуальная итерация: кабинет, быстрые действия, список заказов, баллы, подписки и мобильная компоновка админ-панели.
 - Изменения оформления загружаются только для Android WebView с маркером `YasnyDomAndroidApp/1`.
 - Бизнес-логика, Supabase schema/data, Edge Functions, секреты и push backend не менялись.
+
+
+### Android visual iteration 3 — 2027-01-02
+- APK-only catalog navigation: two top tabs (gold and violet) and full-width red packages tab.
+- APK-only workshop login layout, customer navigation visibility, Telegram settings, compact quiz and profile button.
+- No database, server logic, push backend or business-flow changes.
