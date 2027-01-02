@@ -3,7 +3,7 @@
     "name": "Ясный Дом",
     "slug": "yasny-dom-mobile",
     "scheme": "yasnydom",
-    "version": "1.7.105",
+    "version": "1.7.106",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
@@ -19,7 +19,7 @@
     },
     "android": {
       "package": "by.yasnydom.mobile",
-      "versionCode": 12,
+      "versionCode": 13,
       "adaptiveIcon": {
         "foregroundImage": "assets/adaptive-icon.png",
         "backgroundColor": "#EAF6EC"

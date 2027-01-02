@@ -43,6 +43,31 @@ true;
 const HIDE_NATIVE_DOWNLOAD = `
 (function () {
   window.__YD_NATIVE_APP__ = true;
+  function earlyAuthGate(){
+    try{
+      if(document.documentElement) document.documentElement.classList.add('yd-native-app');
+      if(document.body) document.body.classList.add('yd-native-app','yd-native-auth-locked');
+      if(document.head && !document.getElementById('yd-native-early-auth-style')){
+        var earlyStyle=document.createElement('style');
+        earlyStyle.id='yd-native-early-auth-style';
+        earlyStyle.textContent=[
+          'body.yd-native-auth-locked #page-home,body.yd-native-auth-locked #page-services,body.yd-native-auth-locked #page-booking,body.yd-native-auth-locked .topbar,body.yd-native-auth-locked .subhead-bar,body.yd-native-auth-locked .bnav,body.yd-native-auth-locked .bottom-nav,body.yd-native-auth-locked footer{display:none!important}',
+          'body.yd-native-auth-locked #page-account{display:block!important;visibility:visible!important;min-height:100dvh!important}',
+          'body.yd-native-auth-locked #page-account #accountAuthInline{display:block!important;visibility:visible!important;opacity:1!important}',
+          'body.yd-native-auth-locked #page-account .section>*:not(#accountAuthInline){display:none!important}'
+        ].join('');
+        document.head.appendChild(earlyStyle);
+      }
+      return !!document.body;
+    }catch(e){return false;}
+  }
+  earlyAuthGate();
+  if(document.documentElement){
+    var earlyAuthObserver=new MutationObserver(function(){
+      if(earlyAuthGate()) earlyAuthObserver.disconnect();
+    });
+    earlyAuthObserver.observe(document.documentElement,{childList:true,subtree:true});
+  }
   function install() {
     try {
       if (!document.documentElement) return false;
@@ -82,7 +107,9 @@ const HIDE_NATIVE_DOWNLOAD = `
         'body.yd-native-app #page-home .acc{margin:8px 0!important;border-radius:18px!important;box-shadow:0 5px 18px rgba(16,35,28,.06)!important}',
         'body.yd-native-app #page-home .acc-head{min-height:68px!important;padding:12px!important}',
         'body.yd-native-app #page-account{min-height:calc(100dvh - 130px)!important}',
-        'body.yd-native-app #page-account #accountHeading,body.yd-native-app #page-account #clientPanel{display:none!important;visibility:hidden!important;pointer-events:none!important}',
+        'body.yd-native-app #page-account #accountHeading{display:none!important;visibility:hidden!important;pointer-events:none!important}',
+         'body.yd-native-app #page-account #clientPanel{display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}',
+         'body.yd-native-app.yd-native-account-page footer{display:none!important;visibility:hidden!important}',
         'body.yd-native-app #page-account>.section{width:100%!important;min-height:calc(100dvh - 130px)!important;margin:0!important;padding:8px 0 24px!important}',
         'body.yd-native-app #page-account #accountHeading{position:relative!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important;gap:22px!important;min-height:calc(100dvh - 190px)!important;margin:0 0 14px!important;padding:clamp(24px,7vw,38px)!important;overflow:hidden!important;border:1px solid rgba(215,255,114,.2)!important;border-radius:30px!important;color:#f4fff7!important;background:radial-gradient(circle at 88% 8%,rgba(215,255,114,.22),transparent 32%),radial-gradient(circle at 0% 100%,rgba(90,209,171,.2),transparent 42%),linear-gradient(145deg,#0a211d,#124a39 58%,#1b654b)!important;box-shadow:0 20px 50px rgba(10,48,36,.22)!important}',
         'body.yd-native-app #page-account #accountHeading:after{content:"✦";position:absolute;right:24px;top:18px;color:rgba(215,255,114,.55);font-size:62px;line-height:1;pointer-events:none}',
@@ -271,7 +298,9 @@ const HIDE_NATIVE_DOWNLOAD = `
         'body.yd-native-app #page-booking label:has(input[type=checkbox]:checked){background-color:#f1faf3!important}',
         'body.yd-native-app .avatar-btn{position:relative!important;width:52px!important;height:52px!important;min-width:52px!important;max-width:52px!important;flex:0 0 52px!important;padding:3px!important;border:1px solid rgba(255,255,255,.9)!important;border-radius:50%!important;background:linear-gradient(145deg,#d9f6a0 0%,#8bcf9b 42%,#247653 100%)!important;box-shadow:0 5px 16px rgba(30,111,70,.24),inset 0 1px 3px rgba(255,255,255,.9)!important}',
         'body.yd-native-app .avatar-btn #headerAvatar{width:100%!important;height:100%!important;display:grid!important;place-items:center!important;border:2px solid rgba(255,255,255,.88)!important;border-radius:50%!important;background:linear-gradient(145deg,#f5ffd9,#b9ed9c 55%,#76c88c)!important;color:#14543a!important;font-size:23px!important;font-weight:950!important;letter-spacing:-.06em!important;text-shadow:0 1px 0 rgba(255,255,255,.55)!important;box-shadow:inset 0 2px 5px rgba(255,255,255,.75),0 2px 7px rgba(20,75,47,.15)!important}',
-        'body.yd-native-app .avatar-btn:after{content:"✦"!important;position:absolute!important;right:-1px!important;bottom:0!important;display:grid!important;place-items:center!important;width:17px!important;height:17px!important;border:2px solid #fff!important;border-radius:50%!important;background:linear-gradient(145deg,#f8df83,#e7a936)!important;color:#68430b!important;font-size:10px!important;line-height:1!important;box-shadow:0 2px 6px rgba(94,64,15,.2)!important}',
+         'body.yd-native-app .avatar-btn{position:relative!important;width:42px!important;height:42px!important;min-width:42px!important;max-width:42px!important;min-height:42px!important;max-height:42px!important;flex:0 0 42px!important;padding:0!important;margin-top:3px!important;aspect-ratio:1/1!important;border-radius:50%!important;clip-path:circle(50%)!important;overflow:hidden!important}',
+         'body.yd-native-app .avatar-btn:after{display:none!important;content:none!important}',
+         'body.yd-native-app .avatar-btn #headerAvatar{width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;border-radius:50%!important;transform:translateY(1px)!important}',
         'body.yd-native-app #page-account .accountAuthInline{display:block!important}',
         'body.yd-native-app #page-account #accountHeading,body.yd-native-app #page-account #clientPanel{display:none!important;visibility:hidden!important;pointer-events:none!important}',
         'body.yd-native-app #page-account .section{padding-top:12px!important}',
@@ -584,7 +613,7 @@ export default function App() {
       <WebView
         ref={web}
         source={{ uri: SITE_URL }}
-        userAgent={'Mozilla/5.0 (Linux; Android 10; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36 YasnyDomAndroidApp/1.7.105'}
+        userAgent={'Mozilla/5.0 (Linux; Android 10; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36 YasnyDomAndroidApp/1.7.106'}
         style={styles.web}
         originWhitelist={['*']}
         javaScriptEnabled
