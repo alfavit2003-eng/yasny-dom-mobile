@@ -269,6 +269,16 @@ const HIDE_NATIVE_DOWNLOAD = `
         'body.yd-native-app #page-booking label:has(input[type=checkbox]) *{text-shadow:none!important}',
         'body.yd-native-app #page-booking label:has(input[type=checkbox]){background-color:#fff!important}',
         'body.yd-native-app #page-booking label:has(input[type=checkbox]:checked){background-color:#f1faf3!important}',
+        'body.yd-native-app .avatar-btn{position:relative!important;width:52px!important;height:52px!important;min-width:52px!important;max-width:52px!important;flex:0 0 52px!important;padding:3px!important;border:1px solid rgba(255,255,255,.9)!important;border-radius:50%!important;background:linear-gradient(145deg,#d9f6a0 0%,#8bcf9b 42%,#247653 100%)!important;box-shadow:0 5px 16px rgba(30,111,70,.24),inset 0 1px 3px rgba(255,255,255,.9)!important}',
+        'body.yd-native-app .avatar-btn #headerAvatar{width:100%!important;height:100%!important;display:grid!important;place-items:center!important;border:2px solid rgba(255,255,255,.88)!important;border-radius:50%!important;background:linear-gradient(145deg,#f5ffd9,#b9ed9c 55%,#76c88c)!important;color:#14543a!important;font-size:23px!important;font-weight:950!important;letter-spacing:-.06em!important;text-shadow:0 1px 0 rgba(255,255,255,.55)!important;box-shadow:inset 0 2px 5px rgba(255,255,255,.75),0 2px 7px rgba(20,75,47,.15)!important}',
+        'body.yd-native-app .avatar-btn:after{content:"✦"!important;position:absolute!important;right:-1px!important;bottom:0!important;display:grid!important;place-items:center!important;width:17px!important;height:17px!important;border:2px solid #fff!important;border-radius:50%!important;background:linear-gradient(145deg,#f8df83,#e7a936)!important;color:#68430b!important;font-size:10px!important;line-height:1!important;box-shadow:0 2px 6px rgba(94,64,15,.2)!important}',
+        'body.yd-native-app #page-account .accountAuthInline{display:block!important}',
+        'body.yd-native-app #page-account #accountHeading,body.yd-native-app #page-account #clientPanel{display:none!important;visibility:hidden!important;pointer-events:none!important}',
+        'body.yd-native-app #page-account .section{padding-top:12px!important}',
+        'body.yd-native-auth-locked .topbar,body.yd-native-auth-locked .subhead-bar,body.yd-native-auth-locked .bottom-nav,body.yd-native-auth-locked .bnav,body.yd-native-auth-locked #page-home,body.yd-native-auth-locked #page-services,body.yd-native-auth-locked #page-booking{display:none!important}',
+        'body.yd-native-auth-locked #page-account .section>*:not(#accountAuthInline){display:none!important}',
+        'body.yd-native-auth-locked #page-account #accountAuthInline{display:block!important;visibility:visible!important;opacity:1!important;margin:18px auto!important}',
+        'body.yd-native-app.yd-native-account-page .topbar,body.yd-native-app.yd-native-account-page .subhead-bar,body.yd-native-app.yd-native-account-page .bottom-nav,body.yd-native-app.yd-native-account-page .bnav{display:none!important}',
         'body.yd-native-app .topbar{margin-top:10px!important;margin-bottom:0!important}',
         'body.yd-native-app .subhead-bar{margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important;line-height:0!important}',
         'body.yd-native-app .subhead{margin-top:0!important;margin-bottom:0!important;transform:none!important}',
@@ -333,6 +343,12 @@ const HIDE_NATIVE_DOWNLOAD = `
         return true;
       }
       function hideNativeOnly(){
+        try {
+          var accountPage=document.getElementById('page-account');
+          if(accountPage && !accountPage.classList.contains('hidden')) document.body.classList.add('yd-native-account-page');
+          else document.body.classList.remove('yd-native-account-page');
+        } catch(e) {}
+
         // Android-only: remove the green workshop welcome/empty-orders greeting.
         // The website remains untouched; match the exact wording in the rendered workshop UI.
         try {
