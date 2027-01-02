@@ -3,7 +3,7 @@ import { ActivityIndicator, Alert, Linking, Pressable, RefreshControl, ScrollVie
 import * as ImagePicker from 'expo-image-picker';
 import * as SecureStore from 'expo-secure-store';
 import { workshopLogin, type WorkshopRole, type WorkshopSession } from '../lib/auth';
-import { loadWorkshopData, updateOrderStatus, startShift, endShift, uploadOrderPhoto, loadMasters, assignOrder, saveWorkshopOperation, recordOrderEvent, requestMasterPayout, recordInventoryMovement, loadWorkshopActivity, ORDER_LIFECYCLE, type Row } from '../lib/data';
+import { loadWorkshopData, updateOrderStatus, startShift, endShift, uploadOrderPhoto, loadMasters, assignOrder, saveWorkshopOperation, recordOrderEvent, requestMasterPayout, recordInventoryMovement, loadWorkshopActivity, subscribeWorkshopChanges, ORDER_LIFECYCLE, type Row } from '../lib/data';
 
 const C = { bg:'#0B1530', panel:'#142440', panel2:'#192D4E', line:'#2A4268', text:'#F5F7FF', muted:'#AEBBD4', red:'#E83F54', blue:'#2F80ED', green:'#43C59E' };
 const tabs = [{id:'shift',label:'Смена',icon:'◷'},{id:'orders',label:'Заказы',icon:'▤'},{id:'route',label:'Маршрут',icon:'⌖'},{id:'kit',label:'Кейс',icon:'▣'},{id:'money',label:'Деньги',icon:'₽'},{id:'photos',label:'Фото',icon:'▧'},{id:'activity',label:'История',icon:'◷'},{id:'profile',label:'Профиль',icon:'●'}];
@@ -25,6 +25,7 @@ export default function WorkshopHome() {
  const nav=session?.role==='admin'?adminTabs:tabs;
  async function refresh(s=session) { if(!s)return; setRefreshing(true); try { setData(await loadWorkshopData(s));setActivity(await loadWorkshopActivity(s));if(s.role==='admin')setMasters(await loadMasters());setError(''); } catch(e:any) { setError(e.message||'Не удалось загрузить данные'); } finally {setRefreshing(false);} }
  useEffect(()=>{(async()=>{try{const raw=await SecureStore.getItemAsync('yd_workshop_session');if(raw){const s=JSON.parse(raw) as WorkshopSession;setSession(s);await refresh(s)}}catch{}})()},[]);
+ useEffect(()=>{if(!session)return;let alive=true;let stop:(()=>void)|undefined;subscribeWorkshopChanges(()=>{if(alive)void refresh(session)}).then(fn=>{stop=fn;if(!alive)fn()}).catch(e=>setError(e.message||'Не удалось подключить обновления'));return()=>{alive=false;stop?.()}},[session?.id,session?.role]);
  async function login(){setBusy(true);setError('');try{const s=await workshopLogin(phone,password,mode);await SecureStore.setItemAsync('yd_workshop_session',JSON.stringify(s));setSession(s);setPassword('');setTab('shift');await refresh(s)}catch(e:any){setError(e.message||'Ошибка входа')}finally{setBusy(false)}}
  async function logout(){await SecureStore.deleteItemAsync('yd_workshop_session');setSession(null);setData(null);setTab('shift')}
  const orders=data?.orders||[];
@@ -46,11 +47,11 @@ export default function WorkshopHome() {
    const url='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(address);
    try{await Linking.openURL(url)}catch{Alert.alert('Навигация недоступна','Не удалось открыть приложение карт.')}
  }
- async function addPhoto(o:Row, kind:'before'|'after'|'work'='work') {
+ async function addPhoto(o:Row, kind:'before'|'after'|'work'='work', source:'gallery'|'camera'='gallery') {
    if(!session)return;
-   const permission=await ImagePicker.requestMediaLibraryPermissionsAsync();
-   if(!permission.granted){Alert.alert('Нужен доступ к фото','Разрешите доступ к галерее, чтобы прикрепить фотоотчёт.');return;}
-   const picked=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],quality:0.75});
+   const permission=source==='camera'?await ImagePicker.requestCameraPermissionsAsync():await ImagePicker.requestMediaLibraryPermissionsAsync();
+   if(!permission.granted){Alert.alert('Нужен доступ',source==='camera'?'Разрешите доступ к камере.':'Разрешите доступ к галерее, чтобы прикрепить фотоотчёт.');return;}
+   const picked=source==='camera'?await ImagePicker.launchCameraAsync({mediaTypes:['images'],quality:0.75}):await ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],quality:0.75});
    if(picked.canceled||!picked.assets[0])return;
    setBusy(true);
    try{await uploadOrderPhoto(session,o,picked.assets[0].uri,kind);await refresh();Alert.alert('Готово',kind==='before'?'Фото «до» добавлено.':kind==='after'?'Фото «после» добавлено.':'Фото добавлено в отчёт по заказу.')}
@@ -79,7 +80,7 @@ export default function WorkshopHome() {
      <View style={styles.row}><View style={{flex:1}}><Text style={styles.orderTitle}>Заказ {String(o.id).slice(-7)}</Text><Text style={styles.muted}>{o.date||'Дата не указана'} · {o.time||'время не указано'}</Text></View><Text style={styles.price}>{money(o.price)}</Text></View>
      <Text style={styles.body}>{o.service||'Уборка'} · {o.address||'Адрес уточняется'}</Text>
      <Text style={styles.muted}>{o.client_name||''} · {status}</Text>
-     <View style={styles.row}><Pressable style={[styles.action,{flex:1}]} onPress={()=>openRoute(o)}><Text style={styles.actionText}>Маршрут</Text></Pressable>{session?.role==='master'?<Pressable style={[styles.action,{flex:1}]} onPress={()=>Alert.alert('Фотоотчёт','Какое фото добавить?',[{text:'До',onPress:()=>addPhoto(o,'before')},{text:'После',onPress:()=>addPhoto(o,'after')},{text:'Обычное',onPress:()=>addPhoto(o,'work')},{text:'Отмена',style:'cancel'}])}><Text style={styles.actionText}>＋ Фото до/после</Text></Pressable>:null}</View>
+     <View style={styles.row}><Pressable style={[styles.action,{flex:1}]} onPress={()=>openRoute(o)}><Text style={styles.actionText}>Маршрут</Text></Pressable>{session?.role==='master'?<Pressable style={[styles.action,{flex:1}]} onPress={()=>Alert.alert('Фотоотчёт','Какое фото добавить?',[{text:'До',onPress:()=>addPhoto(o,'before')},{text:'После',onPress:()=>addPhoto(o,'after')},{text:'Обычное',onPress:()=>addPhoto(o,'work')},{text:'Снять камерой (после)',onPress:()=>addPhoto(o,'after','camera')},{text:'Отмена',style:'cancel'}])}><Text style={styles.actionText}>＋ Фото до/после</Text></Pressable>:null}</View>
      {session?.role==='master'&&status!=='Завершена'&&status!=='Отменена'?<Pressable style={styles.action} onPress={()=>advanceOrder(o)}><Text style={styles.actionText}>Следующий этап: {next}</Text></Pressable>:null}
      {session?.role==='admin'?<><Text style={styles.muted}>Назначить мастера</Text><View style={styles.row}>{masters.slice(0,4).map(m=><Pressable key={m.id} style={[styles.action,{flex:1}]} onPress={async()=>{try{await assignOrder(String(o.id),String(m.id));await refresh()}catch(e:any){setError(e.message)}}}><Text style={styles.actionText}>{String(m.name||'Мастер').split(' ')[0]}</Text></Pressable>)}</View><Pressable style={styles.action} onPress={async()=>{try{await assignOrder(String(o.id),null);await refresh()}catch(e:any){setError(e.message)}}}><Text style={styles.actionText}>Снять назначение</Text></Pressable></>:null}
    </Card>;
