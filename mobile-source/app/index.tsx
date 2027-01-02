@@ -324,6 +324,13 @@ const HIDE_NATIVE_DOWNLOAD = `
         if(window.__ydNativeAuthGateInstalled===true)return true;
         if(typeof window.page!=='function'||typeof window.logout!=='function'||!document.getElementById('accountAuthInline'))return false;
         window.__ydNativeAuthGateInstalled=true;
+        var originalPage=window.page;
+        window.page=function(name){
+          var result=originalPage.apply(this,arguments);
+          var accountView=String(name||'').toLowerCase()==='account';
+          document.body.classList.toggle('yd-native-account-page',accountView);
+          return result;
+        };
         var originalAfterAuth=window.afterAuth;
         if(typeof originalAfterAuth==='function'){
           window.afterAuth=function(){
