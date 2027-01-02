@@ -157,5 +157,6 @@ jobs:
             Использует общую рабочую базу сайта; данные не копируются и не мигрируют.
             Тестовая debug-сборка, не Google Play release.
           draft: false
-          prerelease: true
+          prerelease: false
+          make_latest: true
           files: "./Yasny.Dom.Workshop.apk"
