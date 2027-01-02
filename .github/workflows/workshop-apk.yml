@@ -1,0 +1,151 @@
+name: Build Ясный Дом — Мастерская APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'workshop-source/**'
+      - '.github/workflows/workshop-apk.yml'
+      - 'android-assets/brand-icon.svg'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify source archive
+        run: |
+          test -f yasny-dom-mobile-test-v9.zip
+          unzip -tq yasny-dom-mobile-test-v9.zip
+          unzip -q yasny-dom-mobile-test-v9.zip -d ./source
+          test -f ./source/yasny-dom-mobile/package.json
+          cp -R mobile-source/. ./source/yasny-dom-mobile/
+          cp workshop-source/workshop.tsx ./source/yasny-dom-mobile/app/index.tsx
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Locate Android SDK tools
+        run: |
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)"
+          test -n "$SDKMANAGER"
+          echo "SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+
+      - name: Install Android SDK packages
+        run: |
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Configure standalone Workshop app
+        working-directory: ./source/yasny-dom-mobile
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const p = JSON.parse(fs.readFileSync('app.json', 'utf8'));
+          p.expo.name = 'Ясный Дом — Мастерская';
+          p.expo.slug = 'yasny-dom-workshop';
+          p.expo.scheme = 'yasnydomworkshop';
+          p.expo.version = '1.0.0';
+          p.expo.android = { package: 'by.yasnydom.workshop', versionCode: Number(process.env.GITHUB_RUN_NUMBER || 1) + 1, adaptiveIcon: { foregroundImage: 'assets/adaptive-icon.png', backgroundColor: '#176B50' } };
+          p.expo.plugins = ['expo-router'];
+          delete p.expo.ios;
+          fs.writeFileSync('app.json', JSON.stringify(p, null, 2) + '\n');
+          NODE
+
+      - name: Install dependencies
+        working-directory: ./source/yasny-dom-mobile
+        run: npm install
+
+      - name: Install native WebView dependencies
+        working-directory: ./source/yasny-dom-mobile
+        env:
+          npm_config_legacy_peer_deps: true
+        run: npx expo install expo-linking expo-constants expo-system-ui react-native-webview
+
+      - name: Generate branded Android icon and system splash
+        working-directory: ./source/yasny-dom-mobile
+        run: |
+          npm install --no-save --legacy-peer-deps sharp
+          mkdir -p assets
+          node - <<'NODE'
+          const sharp = require('sharp');
+          const fs = require('fs');
+          const svg = fs.readFileSync('../../android-assets/brand-icon.svg');
+          (async () => {
+            await sharp(svg).resize(1024, 1024).png().toFile('assets/icon.png');
+            await sharp(svg).resize(1024, 1024).png().toFile('assets/adaptive-icon.png');
+            const splash = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024"><rect width="1024" height="1024" fill="#176B50"/><image href="data:image/svg+xml;base64,' + svg.toString('base64') + '" x="120" y="120" width="784" height="784"/></svg>');
+            await sharp(splash).png().toFile('assets/splash.png');
+            const p = JSON.parse(fs.readFileSync('app.json', 'utf8'));
+            p.expo.icon = 'assets/icon.png';
+            p.expo.splash = { image: 'assets/splash.png', resizeMode: 'contain', backgroundColor: '#176B50' };
+            p.expo.android.adaptiveIcon = { foregroundImage: 'assets/adaptive-icon.png', backgroundColor: '#176B50' };
+            fs.writeFileSync('app.json', JSON.stringify(p, null, 2) + '\n');
+          })().catch(e => { console.error(e); process.exit(1); });
+          NODE
+
+      - name: Run existing project tests
+        working-directory: ./source/yasny-dom-mobile
+        run: |
+          npm run test:loyalty
+          npm run test:subscriptions
+
+      - name: Generate native Android project
+        working-directory: ./source/yasny-dom-mobile
+        run: npx expo prebuild --platform android --no-install --non-interactive
+
+      - name: Embed Android JavaScript bundle
+        working-directory: ./source/yasny-dom-mobile
+        run: |
+          mkdir -p android/app/src/main/assets
+          npx expo export:embed --platform android --dev false --entry-file node_modules/expo-router/entry --bundle-output android/app/src/main/assets/index.android.bundle --assets-dest android/app/src/main/res
+          test -s android/app/src/main/assets/index.android.bundle
+
+      - name: Build installable debug APK
+        working-directory: ./source/yasny-dom-mobile/android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew clean assembleDebug --no-daemon
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          unzip -l "$APK" | grep -E 'assets/index.android.bundle|res/mipmap'
+
+      - name: Rename APK
+        run: cp "./source/yasny-dom-mobile/android/app/build/outputs/apk/debug/app-debug.apk" "./Ясный Дом — Мастерская.apk"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: yasny-dom-workshop-android-apk
+          path: "./Ясный Дом — Мастерская.apk"
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish prerelease
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: workshop-v1.0.${{ github.run_number }}
+          name: Ясный Дом — Мастерская 1.0 (сборка ${{ github.run_number }})
+          body: |
+            Отдельное Android-приложение «Ясный Дом — Мастерская».
+            Использует общую рабочую базу сайта; данные не копируются и не мигрируют.
+            Тестовая debug-сборка, не Google Play release.
+          draft: false
+          prerelease: true
+          files: "./Ясный Дом — Мастерская.apk"
