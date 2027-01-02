@@ -395,10 +395,10 @@ export default function App() {
         Animated.timing(value, { toValue: 1, duration, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
         Animated.timing(value, { toValue: 0, duration, easing: Easing.inOut(Easing.sin), useNativeDriver: true })
       ]));
-    const a = floating(floatOne, 1900, 0);
-    const b = floating(floatTwo, 2300, 280);
-    const c = floating(floatThree, 2100, 560);
-    const spin = Animated.loop(Animated.timing(orbit, { toValue: 1, duration: 12000, easing: Easing.linear, useNativeDriver: true }));
+    const a = floating(floatOne, 1250, 0);
+    const b = floating(floatTwo, 1450, 180);
+    const c = floating(floatThree, 1350, 360);
+    const spin = Animated.loop(Animated.timing(orbit, { toValue: 1, duration: 6500, easing: Easing.linear, useNativeDriver: true }));
     a.start(); b.start(); c.start(); spin.start();
     return () => { a.stop(); b.stop(); c.stop(); spin.stop(); };
   }, [floatOne, floatTwo, floatThree, orbit]);
