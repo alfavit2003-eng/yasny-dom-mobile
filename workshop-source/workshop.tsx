@@ -39,7 +39,7 @@ export default function WorkshopApp() {
         cacheEnabled
         setSupportMultipleWindows={false}
         userAgent="Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36 YasnyDomAndroidApp/1 YasnyDomWorkshopApp/1"
-        injectedJavaScriptBeforeContentLoaded="document.documentElement.classList.add('yd-apk-app');true;"
+        injectedJavaScriptBeforeContentLoaded={WORKSHOP_BOOT}
         injectedJavaScript={WORKSHOP_BOOT}
         onLoadEnd={() => web.current?.injectJavaScript(WORKSHOP_BOOT)}
         pullToRefreshEnabled
