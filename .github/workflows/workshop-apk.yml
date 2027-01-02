@@ -94,8 +94,8 @@ jobs:
             await sharp(splash).png().toFile('assets/splash.png');
             const p = JSON.parse(fs.readFileSync('app.json', 'utf8'));
             p.expo.icon = 'assets/icon.png';
-            p.expo.splash = { image: 'assets/splash.png', resizeMode: 'contain', backgroundColor: '#176B50' };
-            p.expo.android.adaptiveIcon = { foregroundImage: 'assets/adaptive-icon.png', backgroundColor: '#176B50' };
+            p.expo.splash = { image: 'assets/splash.png', resizeMode: 'contain', backgroundColor: '#0B1530' };
+            p.expo.android.adaptiveIcon = { foregroundImage: 'assets/adaptive-icon.png', backgroundColor: '#0B1530' };
             fs.writeFileSync('app.json', JSON.stringify(p, null, 2) + '\n');
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
