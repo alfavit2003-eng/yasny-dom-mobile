@@ -204,7 +204,7 @@ export async function saveOrderChecklist(session: WorkshopSession, order: Row, i
 
 export async function createWorkshopMaster(input: { name: string; phone: string; password: string; level?: string; surcharge?: number }) {
   const name = input.name.trim();
-  const phone = input.phone.replace(/\\D/g, '');
+  const phone = input.phone.replace(/\D/g, '');
   if (!name || phone.length < 9 || input.password.trim().length < 8) throw new Error('Укажите имя, телефон и пароль не короче 8 символов');
   const { error } = await supabase.from('yd_masters').insert({
     id: `master-${Date.now()}`, name, phone, pass_hash: legacyHash(input.password.trim()),
@@ -216,7 +216,7 @@ export async function createWorkshopMaster(input: { name: string; phone: string;
 export async function updateWorkshopMaster(id: string, patch: Row) {
   const update: Row = {};
   if (patch.name !== undefined) update.name = String(patch.name).trim();
-  if (patch.phone !== undefined) update.phone = String(patch.phone).replace(/\\D/g, '');
+  if (patch.phone !== undefined) update.phone = String(patch.phone).replace(/\D/g, '');
   if (patch.active !== undefined) update.active = Boolean(patch.active);
   if (patch.level !== undefined) update.level = String(patch.level);
   if (patch.surcharge !== undefined) update.surcharge = Number(patch.surcharge);
