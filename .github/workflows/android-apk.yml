@@ -3,7 +3,7 @@ name: Build and publish Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, website-only-127]
 
 permissions:
   contents: write
@@ -49,16 +49,6 @@ jobs:
           yes | "$SDKMANAGER" --licenses >/dev/null || true
           "$SDKMANAGER" --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
-      - name: Configure Firebase Android
-        env:
-          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
-        run: |
-          if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
-            echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > mobile-source/google-services.json
-          fi
-          test -s mobile-source/google-services.json
-          node -e "const f=require('./mobile-source/google-services.json'); if(f.project_info.project_id!=='yasni-8b119'||f.client[0].client_info.android_client_info.package_name!=='by.yasnydom.mobile') process.exit(1)"
-
       - name: Install dependencies
         working-directory: ./source/yasny-dom-mobile
         run: npm install
@@ -67,7 +57,7 @@ jobs:
         working-directory: ./source/yasny-dom-mobile
         env:
           npm_config_legacy_peer_deps: true
-        run: npx expo install expo-linking expo-constants expo-system-ui expo-notifications react-native-webview
+        run: npx expo install expo-linking expo-constants expo-system-ui react-native-webview
 
       - name: Generate branded Android icon and splash assets
         working-directory: ./source/yasny-dom-mobile
