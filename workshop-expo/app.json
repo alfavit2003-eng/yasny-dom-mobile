@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "Ясный Дом — Мастерская",
+    "slug": "yasny-dom-workshop",
+    "scheme": "yasnydomworkshop",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "android": {
+      "package": "by.yasnydom.workshop",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "../android-assets/workshop-icon.svg",
+        "backgroundColor": "#0B1530"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-image-picker",
+      "expo-location"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}
