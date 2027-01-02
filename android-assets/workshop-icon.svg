@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#101A35"/><stop offset=".55" stop-color="#172B52"/><stop offset="1" stop-color="#071126"/></linearGradient>
+ <radialGradient id="glow" cx=".28" cy=".18" r=".9"><stop stop-color="#3D6FAF" stop-opacity=".55"/><stop offset="1" stop-color="#102044" stop-opacity="0"/></radialGradient>
+ <linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FF6B72"/><stop offset=".45" stop-color="#E9364C"/><stop offset="1" stop-color="#A91E3A"/></linearGradient>
+ <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8BD3FF"/><stop offset=".35" stop-color="#368DEB"/><stop offset="1" stop-color="#1550A7"/></linearGradient>
+ <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFFFFF"/><stop offset=".3" stop-color="#C8D6EA"/><stop offset=".65" stop-color="#748BAA"/><stop offset="1" stop-color="#EAF2FF"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="22"/><feOffset dy="24"/><feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="soft"><feGaussianBlur stdDeviation="30"/></filter>
+</defs>
+<rect width="1024" height="1024" rx="228" fill="url(#bg)"/>
+<rect width="1024" height="1024" rx="228" fill="url(#glow)"/>
+<circle cx="235" cy="210" r="180" fill="#4A91E8" opacity=".14" filter="url(#soft)"/>
+<circle cx="800" cy="800" r="210" fill="#F04452" opacity=".13" filter="url(#soft)"/>
+<path d="M150 790 830 160" stroke="#80BFFF" stroke-opacity=".09" stroke-width="3"/>
+<g filter="url(#shadow)">
+ <!-- toolbox handle -->
+ <path d="M356 338v-68c0-47 38-85 85-85h142c47 0 85 38 85 85v68h-65v-62c0-16-13-29-29-29H450c-16 0-29 13-29 29v62z" fill="url(#blue)" stroke="#B8DFFF" stroke-opacity=".7" stroke-width="12"/>
+ <!-- toolbox body -->
+ <path d="M205 385c0-42 34-76 76-76h462c42 0 76 34 76 76v342c0 52-42 94-94 94H299c-52 0-94-42-94-94z" fill="url(#red)" stroke="#FFB2B7" stroke-width="13"/>
+ <path d="M205 448h614v86H205z" fill="#9E1E3B" opacity=".55"/>
+ <path d="M238 390c0-24 19-43 43-43h462c24 0 43 19 43 43v32H238z" fill="#FF8790" opacity=".24"/>
+ <rect x="440" y="426" width="144" height="119" rx="22" fill="url(#steel)" stroke="#F7FAFF" stroke-width="9"/>
+ <rect x="478" y="461" width="68" height="48" rx="10" fill="#1B2C4A"/>
+ <circle cx="266" cy="484" r="13" fill="#FFD4D7"/><circle cx="758" cy="484" r="13" fill="#FFD4D7"/>
+ <path d="M292 636h432" stroke="#FFB0B5" stroke-width="12" stroke-linecap="round" opacity=".55"/>
+ <!-- crossed wrench -->
+ <g transform="translate(510 655) rotate(-43)">
+  <path d="M-26-180c-70-34-145 15-145 94 0 33 16 63 42 81l-8 222c-1 35 25 63 59 63s60-28 59-63l-8-222c26-18 42-48 42-81 0-36-17-69-45-89l-38 78-39-5-8-39 89-39z" fill="url(#steel)" stroke="#FFFFFF" stroke-width="11" stroke-linejoin="round"/>
+  <path d="M-78 13h44v174h-44z" fill="#7D91AC" opacity=".45"/>
+ </g>
+ <!-- screwdriver -->
+ <g transform="translate(645 675) rotate(43)">
+  <rect x="-20" y="-180" width="40" height="380" rx="18" fill="url(#blue)" stroke="#B9E1FF" stroke-width="9"/>
+  <path d="M-20-180q20-48 40 0v92h-40z" fill="url(#red)" stroke="#FFB9BE" stroke-width="8"/>
+  <path d="M-7 198h14l-7 65z" fill="url(#steel)"/>
+  <path d="M-8-127h16" stroke="#FFE4E6" stroke-width="8" stroke-linecap="round"/>
+ </g>
+</g>
+<path d="M172 848h680" stroke="#8DC8FF" stroke-opacity=".24" stroke-width="4" stroke-linecap="round"/>
+<circle cx="172" cy="848" r="8" fill="#F04452"/><circle cx="852" cy="848" r="8" fill="#3C9CFF"/>
+</svg>
