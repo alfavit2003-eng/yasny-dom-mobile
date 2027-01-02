@@ -5,7 +5,7 @@ export type WorkshopSession = { id: string; phone: string; name: string; role: W
 
 const ADMIN_ROLES = ['admin','superadmin','deputy','ops_manager','finance_manager','quality_manager'];
 const LEGACY_ADMIN = '375259821452';
-const cleanPhone = (v: string) => v.replace(/\\D/g, '');
+const cleanPhone = (v: string) => v.replace(/\D/g, '');
 export function legacyHash(value: string) {
   let h = 2166136261;
   for (const c of String(value)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
