@@ -81,12 +81,12 @@ jobs:
           (async () => {
             await sharp(svg).resize(1024, 1024).png().toFile('assets/icon.png');
             await sharp(svg).resize(1024, 1024).png().toFile('assets/adaptive-icon.png');
-            const splash = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024"><rect width="1024" height="1024" fill="#176B50"/><image href="data:image/svg+xml;base64,' + svg.toString('base64') + '" x="120" y="120" width="784" height="784"/></svg>');
+            const splash = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024"><rect width="1024" height="1024" fill="#F4F7F4"/><image href="data:image/svg+xml;base64,' + svg.toString('base64') + '" x="120" y="120" width="784" height="784"/></svg>');
             await sharp(splash).png().toFile('assets/splash.png');
             const p = JSON.parse(fs.readFileSync('app.json', 'utf8'));
             p.expo.icon = 'assets/icon.png';
-            p.expo.splash = { image: 'assets/splash.png', resizeMode: 'contain', backgroundColor: '#176B50' };
-            p.expo.android.adaptiveIcon = { foregroundImage: 'assets/adaptive-icon.png', backgroundColor: '#176B50' };
+            p.expo.splash = { image: 'assets/splash.png', resizeMode: 'contain', backgroundColor: '#F4F7F4' };
+            p.expo.android.adaptiveIcon = { foregroundImage: 'assets/adaptive-icon.png', backgroundColor: '#F4F7F4' };
             fs.writeFileSync('app.json', JSON.stringify(p, null, 2) + '\n');
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
