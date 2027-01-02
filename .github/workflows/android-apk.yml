@@ -125,7 +125,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: yasny-dom-android-apk
-          path: "./Ясный Дом.apk"
+          path: "./Yasny Dom.apk"
           if-no-files-found: error
           retention-days: 30
 
@@ -139,4 +139,4 @@ jobs:
             Это не production-релиз и не сборка для Google Play.
           draft: false
           prerelease: true
-          files: "./Ясный Дом.apk"
+          files: "./Yasny Dom.apk"
