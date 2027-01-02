@@ -17,6 +17,22 @@ export async function loadWorkshopData(session: WorkshopSession) {
   for (const result of [orders, shifts, ops, photos, inventory]) if (result.error) throw result.error;
   return { orders: orders.data || [], shifts: shifts.data || [], ops: ops.data || [], photos: photos.data || [], inventory: inventory.data || [] };
 }
+export async function startShift(session: WorkshopSession) {
+  const now = new Date();
+  const shift_date = now.toISOString().slice(0, 10);
+  const start_time = now.toTimeString().slice(0, 8);
+  const { error } = await supabase.from('yd_shifts').insert({
+    master_id: session.id, master_name: session.name, shift_date, start_time, status: 'open',
+  });
+  if (error) throw error;
+}
+export async function endShift(id: string) {
+  const now = new Date();
+  const { error } = await supabase.from('yd_shifts').update({
+    end_time: now.toTimeString().slice(0, 8), status: 'closed', updated_at: now.toISOString(),
+  }).eq('id', id);
+  if (error) throw error;
+}
 export async function updateOrderStatus(id: string, status: string) {
   const { error } = await supabase.from('yd_orders').update({ status, updated_at: new Date().toISOString() }).eq('id', id);
   if (error) throw error;
