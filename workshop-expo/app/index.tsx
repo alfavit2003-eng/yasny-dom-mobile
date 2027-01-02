@@ -19,7 +19,8 @@ export default function WorkshopHome() {
  const [tab,setTab]=useState('shift');
  const [data,setData]=useState<{orders:Row[];shifts:Row[];ops:Row[];photos:Row[];inventory:Row[]}|null>(null);
  const [error,setError]=useState('');
- const [refreshing,setRefreshing]=useState(false);\n const [masters,setMasters]=useState<Row[]>([]);
+ const [refreshing,setRefreshing]=useState(false);
+ const [masters,setMasters]=useState<Row[]>([]);
  const nav=session?.role==='admin'?adminTabs:tabs;
  async function refresh(s=session) { if(!s)return; setRefreshing(true); try { setData(await loadWorkshopData(s));if(s.role==='admin')setMasters(await loadMasters());setError(''); } catch(e:any) { setError(e.message||'Не удалось загрузить данные'); } finally {setRefreshing(false);} }
  useEffect(()=>{(async()=>{try{const raw=await SecureStore.getItemAsync('yd_workshop_session');if(raw){const s=JSON.parse(raw) as WorkshopSession;setSession(s);await refresh(s)}}catch{}})()},[]);
