@@ -61,8 +61,8 @@ jobs:
           p.expo.name = 'Ясный Дом — Мастерская';
           p.expo.slug = 'yasny-dom-workshop';
           p.expo.scheme = 'yasnydomworkshop';
-          p.expo.version = '1.0.0';
-          p.expo.android = { package: 'by.yasnydom.workshop', versionCode: Number(process.env.GITHUB_RUN_NUMBER || 1) + 1, adaptiveIcon: { foregroundImage: 'assets/adaptive-icon.png', backgroundColor: '#176B50' } };
+          p.expo.version = '1.1.0';
+          p.expo.android = { package: 'by.yasnydom.workshop', versionCode: Number(process.env.GITHUB_RUN_NUMBER || 1) + 1, adaptiveIcon: { foregroundImage: 'assets/adaptive-icon.png', backgroundColor: '#0B1530' } };
           p.expo.plugins = ['expo-router'];
           delete p.expo.ios;
           fs.writeFileSync('app.json', JSON.stringify(p, null, 2) + '\n');
@@ -86,11 +86,11 @@ jobs:
           node - <<'NODE'
           const sharp = require('sharp');
           const fs = require('fs');
-          const svg = fs.readFileSync('../../android-assets/brand-icon.svg');
+          const svg = fs.readFileSync('../../android-assets/workshop-icon.svg');
           (async () => {
             await sharp(svg).resize(1024, 1024).png().toFile('assets/icon.png');
             await sharp(svg).resize(1024, 1024).png().toFile('assets/adaptive-icon.png');
-            const splash = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024"><rect width="1024" height="1024" fill="#176B50"/><image href="data:image/svg+xml;base64,' + svg.toString('base64') + '" x="120" y="120" width="784" height="784"/></svg>');
+            const splash = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024"><rect width="1024" height="1024" fill="#0B1530"/><image href="data:image/svg+xml;base64,' + svg.toString('base64') + '" x="120" y="120" width="784" height="784"/></svg>');
             await sharp(splash).png().toFile('assets/splash.png');
             const p = JSON.parse(fs.readFileSync('app.json', 'utf8'));
             p.expo.icon = 'assets/icon.png';
@@ -99,6 +99,16 @@ jobs:
             fs.writeFileSync('app.json', JSON.stringify(p, null, 2) + '\n');
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
+
+
+      - name: Validate standalone Workshop branding and entry
+        working-directory: ./source/yasny-dom-mobile
+        run: |
+          test -s ../../android-assets/workshop-icon.svg
+          grep -q "YasnyDomWorkshopApp/1" app/index.tsx
+          grep -q "#E83F54" app/index.tsx
+          grep -q "#2F80ED" app/index.tsx
+          grep -q "openMasterApp" app/index.tsx
 
       - name: Run existing project tests
         working-directory: ./source/yasny-dom-mobile
@@ -127,25 +137,25 @@ jobs:
           unzip -l "$APK" | grep -E 'assets/index.android.bundle|res/mipmap'
 
       - name: Rename APK
-        run: cp "./source/yasny-dom-mobile/android/app/build/outputs/apk/debug/app-debug.apk" "./Ясный Дом — Мастерская.apk"
+        run: cp "./source/yasny-dom-mobile/android/app/build/outputs/apk/debug/app-debug.apk" "./Yasny.Dom.Workshop.apk"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: yasny-dom-workshop-android-apk
-          path: "./Ясный Дом — Мастерская.apk"
+          path: "./Yasny.Dom.Workshop.apk"
           if-no-files-found: error
           retention-days: 30
 
       - name: Publish prerelease
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: workshop-v1.0.${{ github.run_number }}
-          name: Ясный Дом — Мастерская 1.0 (сборка ${{ github.run_number }})
+          tag_name: workshop-v1.1.${{ github.run_number }}
+          name: Ясный Дом — Мастерская 1.1 (сборка ${{ github.run_number }})
           body: |
             Отдельное Android-приложение «Ясный Дом — Мастерская».
             Использует общую рабочую базу сайта; данные не копируются и не мигрируют.
             Тестовая debug-сборка, не Google Play release.
           draft: false
           prerelease: true
-          files: "./Ясный Дом — Мастерская.apk"
+          files: "./Yasny.Dom.Workshop.apk"
