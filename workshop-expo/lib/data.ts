@@ -39,7 +39,7 @@ export async function startShift(session: WorkshopSession) {
   const now = new Date();
   const date = now.toISOString().slice(0, 10);
   return saveWorkshopOperation({
-    code: 'shift:' + session.id + ':' + date,
+    code: 'shift:' + session.id + ':' + date + ':' + Date.now(),
     kind: 'shift', masterId: session.id, date, status: 'open',
     payload: { masterName: session.name, shiftDate: date, startTime: now.toTimeString().slice(0, 8), endTime: null },
   });
@@ -261,13 +261,16 @@ export async function createWorkshopInventoryItem(input: { name: string; categor
 export async function recordInventoryMovementDetailed(session: WorkshopSession, item: Row, quantity: number, movement: 'issue' | 'consume' | 'writeoff' | 'return', orderId?: string, note = '') {
   const amount = Number(quantity);
   if (!Number.isFinite(amount) || amount <= 0) throw new Error('Количество должно быть больше нуля');
-  const current = Number(item.quantity || 0);
+  const itemCode = String(item.id);
+  const { data: latestItem, error: itemLoadError } = await supabase.from('yd_ops').select('*').eq('code', itemCode).maybeSingle();
+  if (itemLoadError) throw itemLoadError;
+  const itemPayload = latestItem?.payload || {};
+  const current = Number(itemPayload.quantity ?? item.quantity ?? 0);
   const next = movement === 'return' ? current + amount : current - amount;
   if (next < 0) throw new Error('Недостаточно остатка на складе');
-  const itemCode = String(item.id);
   await saveWorkshopOperation({
     code: itemCode, kind: 'inventory_item', status: 'active',
-    payload: { name: item.name || 'Материал', category: item.category || '', unit: item.unit || 'шт.', quantity: next, minQuantity: Number(item.min_quantity || 0), comment: item.comment || '' },
+    payload: { name: itemPayload.name || item.name || 'Материал', category: itemPayload.category || item.category || '', unit: itemPayload.unit || item.unit || 'шт.', quantity: next, minQuantity: Number(itemPayload.minQuantity ?? item.min_quantity ?? 0), comment: itemPayload.comment || item.comment || '' },
   });
   return saveWorkshopOperation({
     code: 'stock-ledger:' + movement + ':' + session.id + ':' + itemCode + ':' + Date.now(),
@@ -326,7 +329,11 @@ export async function flushPendingActions() {
   let synced = 0;
   for (const action of queue) {
     try {
-      if (action.type === 'order_status') {
+      if (action.type === 'shift_start') {
+        await startShift(action.session);
+      } else if (action.type === 'shift_end') {
+        await endShift(String(action.shiftId));
+      } else if (action.type === 'order_status') {
         await updateOrderStatus(String(action.orderId), String(action.status));
         if (action.session && action.order) await recordOrderEvent(action.session, action.order, String(action.status));
       } else if (action.type === 'order_comment') {
