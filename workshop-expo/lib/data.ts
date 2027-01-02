@@ -11,34 +11,48 @@ export async function loadWorkshopData(session: WorkshopSession) {
       ? supabase.from('yd_orders').select('*').order('updated_at', { ascending: false }).limit(200)
       : supabase.from('yd_orders').select('*').eq('worker_id', session.id).order('date', { ascending: true }).limit(100),
     session.role === 'admin'
-      ? supabase.from('yd_shifts').select('*').order('shift_date', { ascending: false }).limit(100)
-      : supabase.from('yd_shifts').select('*').eq('master_id', session.id).order('shift_date', { ascending: false }).limit(60),
+      ? supabase.from('yd_ops').select('*').eq('kind', 'shift').order('updated_at', { ascending: false }).limit(200)
+      : supabase.from('yd_ops').select('*').eq('kind', 'shift').eq('master_id', session.id).order('updated_at', { ascending: false }).limit(100),
     session.role === 'admin'
       ? supabase.from('yd_ops').select('*').order('updated_at', { ascending: false }).limit(500)
-      : supabase.from('yd_ops').select('*').eq('master_id', session.id).order('updated_at', { ascending: false }).limit(200),
+      : supabase.from('yd_ops').select('*').eq('master_id', session.id).order('updated_at', { ascending: false }).limit(300),
     session.role === 'admin'
       ? supabase.from('yd_photos').select('*').order('ts', { ascending: false }).limit(300)
       : supabase.from('yd_photos').select('*').eq('master_id', session.id).order('ts', { ascending: false }).limit(100),
-    supabase.from('yd_inventory_items').select('*').limit(200),
+    supabase.from('yd_ops').select('*').eq('kind', 'inventory_item').order('updated_at', { ascending: false }).limit(200),
   ]);
   for (const result of [orders, shifts, ops, photos, inventory]) if (result.error) throw result.error;
-  return { orders: orders.data || [], shifts: shifts.data || [], ops: ops.data || [], photos: photos.data || [], inventory: inventory.data || [] };
+  const shiftRows = (shifts.data || []).map((x: Row) => ({
+    id: x.code, master_id: x.master_id, master_name: x.payload?.masterName || '',
+    shift_date: x.date || x.payload?.shiftDate, start_time: x.payload?.startTime || '',
+    end_time: x.payload?.endTime || '', status: x.status, comment: x.payload?.comment || '',
+    updated_at: x.updated_at,
+  }));
+  const inventoryRows = (inventory.data || []).map((x: Row) => ({
+    id: x.code, name: x.payload?.name || 'Материал', category: x.payload?.category || '',
+    unit: x.payload?.unit || 'шт.', quantity: Number(x.payload?.quantity || 0),
+    min_quantity: Number(x.payload?.minQuantity || 0), comment: x.payload?.comment || '',
+  }));
+  return { orders: orders.data || [], shifts: shiftRows, ops: ops.data || [], photos: photos.data || [], inventory: inventoryRows };
 }
 export async function startShift(session: WorkshopSession) {
   const now = new Date();
-  const shift_date = now.toISOString().slice(0, 10);
-  const start_time = now.toTimeString().slice(0, 8);
-  const { error } = await supabase.from('yd_shifts').insert({
-    master_id: session.id, master_name: session.name, shift_date, start_time, status: 'open',
+  const date = now.toISOString().slice(0, 10);
+  return saveWorkshopOperation({
+    code: 'shift:' + session.id + ':' + date,
+    kind: 'shift', masterId: session.id, date, status: 'open',
+    payload: { masterName: session.name, shiftDate: date, startTime: now.toTimeString().slice(0, 8), endTime: null },
   });
-  if (error) throw error;
 }
 export async function endShift(id: string) {
-  const now = new Date();
-  const { error } = await supabase.from('yd_shifts').update({
-    end_time: now.toTimeString().slice(0, 8), status: 'closed', updated_at: now.toISOString(),
-  }).eq('id', id);
+  const { data, error } = await supabase.from('yd_ops').select('*').eq('code', id).maybeSingle();
   if (error) throw error;
+  if (!data) throw new Error('Смена не найдена');
+  const now = new Date();
+  return saveWorkshopOperation({
+    code: id, kind: 'shift', masterId: data.master_id, date: data.date, status: 'closed',
+    payload: { ...(data.payload || {}), endTime: now.toTimeString().slice(0, 8), endedAt: now.toISOString() },
+  });
 }
 export async function updateOrderStatus(id: string, status: string) {
   const { error } = await supabase.from('yd_orders').update({ status, updated_at: new Date().toISOString() }).eq('id', id);
@@ -73,7 +87,7 @@ export async function assignOrder(orderId: string, masterId: string | null) {
   const { error } = await supabase.from('yd_orders').update({
     worker_id: masterId,
     status: masterId ? 'Подтверждена' : 'Новая',
-    updated_at: new Date().toISOString(),
+    updated_at: Date.now(),
   }).eq('id', String(orderId));
   if (error) throw error;
 }
@@ -227,11 +241,21 @@ export async function updateWorkshopMaster(id: string, patch: Row) {
 
 export async function planWorkshopShift(master: Row, date: string, startTime: string, endTime: string, comment = '') {
   if (!master?.id || !date || !startTime || !endTime) throw new Error('Заполните мастера, дату и время смены');
-  const { error } = await supabase.from('yd_shifts').insert({
-    master_id: String(master.id), master_name: String(master.name || 'Мастер'),
-    shift_date: date, start_time: startTime, end_time: endTime, status: 'planned', comment,
+  return saveWorkshopOperation({
+    code: 'shift-plan:' + master.id + ':' + date + ':' + startTime,
+    kind: 'shift', masterId: String(master.id), date, status: 'planned',
+    payload: { masterName: String(master.name || 'Мастер'), shiftDate: date, startTime, endTime, comment },
   });
-  if (error) throw error;
+}
+
+export async function createWorkshopInventoryItem(input: { name: string; category?: string; unit?: string; quantity?: number; minQuantity?: number; comment?: string }) {
+  const name = input.name.trim();
+  if (!name) throw new Error('Укажите название материала');
+  const code = 'inventory-item:' + Date.now();
+  return saveWorkshopOperation({
+    code, kind: 'inventory_item', status: 'active',
+    payload: { name, category: input.category || '', unit: input.unit || 'шт.', quantity: Number(input.quantity || 0), minQuantity: Number(input.minQuantity || 0), comment: input.comment || '' },
+  });
 }
 
 export async function recordInventoryMovementDetailed(session: WorkshopSession, item: Row, quantity: number, movement: 'issue' | 'consume' | 'writeoff' | 'return', orderId?: string, note = '') {
@@ -240,41 +264,43 @@ export async function recordInventoryMovementDetailed(session: WorkshopSession, 
   const current = Number(item.quantity || 0);
   const next = movement === 'return' ? current + amount : current - amount;
   if (next < 0) throw new Error('Недостаточно остатка на складе');
-  const { error: movementError } = await supabase.from('yd_inventory_movements').insert({
-    item_id: item.id, movement_type: movement, quantity: amount,
-    order_id: orderId || null, master_id: session.id, comment: note || null,
-  });
-  if (movementError) throw movementError;
-  const { error: itemError } = await supabase.from('yd_inventory_items')
-    .update({ quantity: next, updated_at: new Date().toISOString() }).eq('id', item.id);
-  if (itemError) throw itemError;
+  const itemCode = String(item.id);
   await saveWorkshopOperation({
-    code: `stock-ledger:${movement}:${session.id}:${item.id}:${Date.now()}`,
+    code: itemCode, kind: 'inventory_item', status: 'active',
+    payload: { name: item.name || 'Материал', category: item.category || '', unit: item.unit || 'шт.', quantity: next, minQuantity: Number(item.min_quantity || 0), comment: item.comment || '' },
+  });
+  return saveWorkshopOperation({
+    code: 'stock-ledger:' + movement + ':' + session.id + ':' + itemCode + ':' + Date.now(),
     kind: 'inventory_movement', masterId: session.id, status: 'recorded',
-    payload: { itemId: String(item.id), itemName: String(item.name || 'Материал'), quantity: amount, movement, unit: item.unit || 'шт.', orderId: orderId || null, note, actor: session.name },
+    payload: { itemId: itemCode, itemName: String(item.name || 'Материал'), quantity: amount, movement, unit: item.unit || 'шт.', orderId: orderId || null, note, actor: session.name },
   });
 }
 
 export async function loadWorkshopNotifications(session: WorkshopSession) {
-  let query = supabase.from('yd_notifications').select('*')
-    .in('recipient_type', ['all', session.role])
-    .order('created_at', { ascending: false }).limit(100);
-  query = query.or(`recipient_id.is.null,recipient_id.eq.${session.id}`);
-  const { data, error } = await query;
+  const { data, error } = await supabase.from('yd_ops').select('*')
+    .eq('kind', 'notification').order('updated_at', { ascending: false }).limit(200);
   if (error) throw error;
-  return data || [];
+  return (data || []).filter((x: Row) => {
+    const p = x.payload || {};
+    const recipientType = p.recipientType || 'all';
+    const recipientId = p.recipientId || null;
+    return !p.isRead && (recipientType === 'all' || recipientType === session.role || (recipientType === 'master' && recipientId === session.id));
+  }).map((x: Row) => ({ id: x.code, title: x.payload?.title || '', message: x.payload?.message || '', is_read: Boolean(x.payload?.isRead), created_at: x.updated_at ? new Date(Number(x.updated_at)).toISOString() : '', payload: x.payload }));
 }
 
 export async function markWorkshopNotificationRead(id: string) {
-  const { error } = await supabase.from('yd_notifications').update({ is_read: true }).eq('id', id);
+  const { data, error } = await supabase.from('yd_ops').select('*').eq('code', id).maybeSingle();
   if (error) throw error;
+  if (!data) throw new Error('Уведомление не найдено');
+  return saveWorkshopOperation({ code: id, kind: 'notification', masterId: data.master_id, status: 'read', payload: { ...(data.payload || {}), isRead: true } });
 }
 
 export async function createWorkshopNotification(recipientType: string, recipientId: string | null, title: string, message: string, notificationType = 'info') {
-  const { error } = await supabase.from('yd_notifications').insert({
-    recipient_type: recipientType, recipient_id: recipientId, title, message, notification_type: notificationType,
+  return saveWorkshopOperation({
+    code: 'notification:' + Date.now() + ':' + Math.random().toString(36).slice(2),
+    kind: 'notification', masterId: recipientId, status: 'unread',
+    payload: { recipientType, recipientId, title, message, notificationType, isRead: false },
   });
-  if (error) throw error;
 }
 
 export async function savePendingAction(action: Row) {
