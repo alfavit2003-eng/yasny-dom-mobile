@@ -3,13 +3,13 @@
     "name": "Ясный Дом — Мастерская",
     "slug": "yasny-dom-workshop",
     "scheme": "yasnydomworkshop",
-    "version": "1.0.0",
+    "version": "1.0.47",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
     "android": {
       "package": "by.yasnydom.workshop",
-      "versionCode": 1,
+      "versionCode": 47,
       "adaptiveIcon": {
         "foregroundImage": "../android-assets/workshop-icon.svg",
         "backgroundColor": "#0B1530"
