@@ -128,10 +128,8 @@ export async function loadMasters() {
 export async function subscribeWorkshopChanges(onChange: (table: string) => void) {
   const channel = supabase.channel('yd-workshop-native-live')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'yd_orders' }, () => onChange('orders'))
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'yd_shifts' }, () => onChange('shifts'))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'yd_ops' }, () => onChange('ops'))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'yd_photos' }, () => onChange('photos'))
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'yd_notifications' }, () => onChange('notifications'))
     .subscribe();
   return () => { void supabase.removeChannel(channel); };
 }
