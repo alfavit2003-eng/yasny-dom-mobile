@@ -10,8 +10,12 @@ export async function loadWorkshopData(session: WorkshopSession) {
     session.role === 'admin'
       ? supabase.from('yd_shifts').select('*').order('shift_date', { ascending: false }).limit(100)
       : supabase.from('yd_shifts').select('*').eq('master_id', session.id).order('shift_date', { ascending: false }).limit(60),
-    supabase.from('yd_ops').select('*').order('updated_at', { ascending: false }).limit(500),
-    supabase.from('yd_photos').select('*').eq('master_id', session.id).order('ts', { ascending: false }).limit(100),
+    session.role === 'admin'
+      ? supabase.from('yd_ops').select('*').order('updated_at', { ascending: false }).limit(500)
+      : supabase.from('yd_ops').select('*').eq('master_id', session.id).order('updated_at', { ascending: false }).limit(200),
+    session.role === 'admin'
+      ? supabase.from('yd_photos').select('*').order('ts', { ascending: false }).limit(300)
+      : supabase.from('yd_photos').select('*').eq('master_id', session.id).order('ts', { ascending: false }).limit(100),
     supabase.from('yd_inventory_items').select('*').limit(200),
   ]);
   for (const result of [orders, shifts, ops, photos, inventory]) if (result.error) throw result.error;
