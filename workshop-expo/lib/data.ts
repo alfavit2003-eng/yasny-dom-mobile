@@ -338,6 +338,8 @@ export async function flushPendingActions() {
         if (action.session && action.order) await recordOrderEvent(action.session, action.order, String(action.status));
       } else if (action.type === 'order_comment') {
         await saveWorkshopOperation({ code: action.code, kind: 'order_comment', masterId: action.masterId, status: 'recorded', payload: action.payload });
+      } else if (action.type === 'order_checklist') {
+        await saveWorkshopOperation({ code: action.code, kind: 'order_checklist', masterId: action.masterId, status: 'saved', payload: action.payload });
       } else if (action.type === 'inventory_movement') {
         await recordInventoryMovementDetailed(action.session, action.item, Number(action.quantity), action.movement, action.orderId, action.note);
       } else if (action.type === 'photo') {
