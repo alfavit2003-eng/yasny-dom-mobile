@@ -1,13 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as SecureStore from 'expo-secure-store';
+import * as Location from 'expo-location';
+import NetInfo from '@react-native-community/netinfo';
 import { workshopLogin, type WorkshopRole, type WorkshopSession } from '../lib/auth';
-import { loadWorkshopData, updateOrderStatus, startShift, endShift, uploadOrderPhoto, loadMasters, assignOrder, saveWorkshopOperation, recordOrderEvent, requestMasterPayout, recordInventoryMovement, loadWorkshopActivity, subscribeWorkshopChanges, ORDER_LIFECYCLE, type Row } from '../lib/data';
+import { loadWorkshopData, updateOrderStatus, startShift, endShift, uploadOrderPhoto, loadMasters, assignOrder, saveWorkshopOperation, recordOrderEvent, requestMasterPayout, recordInventoryMovement, loadWorkshopActivity, subscribeWorkshopChanges, ORDER_LIFECYCLE, type Row, loadOrderTimeline, addOrderComment, saveOrderChecklist, createWorkshopMaster, updateWorkshopMaster, planWorkshopShift, loadWorkshopNotifications, markWorkshopNotificationRead, createWorkshopNotification, savePendingAction, flushPendingActions, getPendingActions, loadWorkshopMaster, recordInventoryMovementDetailed } from '../lib/data';
 
 const C = { bg:'#0B1530', panel:'#142440', panel2:'#192D4E', line:'#2A4268', text:'#F5F7FF', muted:'#AEBBD4', red:'#E83F54', blue:'#2F80ED', green:'#43C59E' };
-const tabs = [{id:'shift',label:'Смена',icon:'◷'},{id:'orders',label:'Заказы',icon:'▤'},{id:'route',label:'Маршрут',icon:'⌖'},{id:'kit',label:'Кейс',icon:'▣'},{id:'money',label:'Деньги',icon:'₽'},{id:'photos',label:'Фото',icon:'▧'},{id:'activity',label:'История',icon:'◷'},{id:'profile',label:'Профиль',icon:'●'}];
-const adminTabs = [{id:'shift',label:'Смены',icon:'◷'},{id:'orders',label:'Все заказы',icon:'▤'},{id:'masters',label:'Мастера',icon:'♙'},{id:'money',label:'Выплаты',icon:'₽'},{id:'photos',label:'Фотоотчёты',icon:'▧'},{id:'activity',label:'Журнал',icon:'◷'},{id:'profile',label:'Профиль',icon:'●'}];
+const tabs = [{id:'shift',label:'Смена',icon:'◷'},{id:'orders',label:'Заказы',icon:'▤'},{id:'route',label:'Маршрут',icon:'⌖'},{id:'kit',label:'Кейс',icon:'▣'},{id:'money',label:'Деньги',icon:'₽'},{id:'photos',label:'Фото',icon:'▧'},{id:'activity',label:'История',icon:'◷'},{id:'notifications',label:'Уведомления',icon:'●'},{id:'profile',label:'Профиль',icon:'●'}];
+const adminTabs = [{id:'shift',label:'Смены',icon:'◷'},{id:'orders',label:'Все заказы',icon:'▤'},{id:'masters',label:'Мастера',icon:'♙'},{id:'money',label:'Выплаты',icon:'₽'},{id:'photos',label:'Фотоотчёты',icon:'▧'},{id:'activity',label:'Журнал',icon:'◷'},{id:'schedule',label:'График',icon:'▦'},{id:'reports',label:'Отчёты',icon:'▤'},{id:'notifications',label:'Уведомления',icon:'●'},{id:'profile',label:'Профиль',icon:'●'}];
 const money = (v:any) => new Intl.NumberFormat('ru-RU',{style:'currency',currency:'BYN',maximumFractionDigits:0}).format(Number(v)||0);
 
 export default function WorkshopHome() {
@@ -22,9 +24,32 @@ export default function WorkshopHome() {
  const [refreshing,setRefreshing]=useState(false);
  const [masters,setMasters]=useState<Row[]>([]);
  const [activity,setActivity]=useState<Row[]>([]);
+ const [notifications,setNotifications]=useState<Row[]>([]);
+ const [isOnline,setIsOnline]=useState(true);
+ const [pendingCount,setPendingCount]=useState(0);
+ const [masterProfile,setMasterProfile]=useState<Row|null>(null);
+ const [selectedOrder,setSelectedOrder]=useState<Row|null>(null);
+ const [timeline,setTimeline]=useState<Row[]>([]);
+ const [detailComment,setDetailComment]=useState('');
+ const [checklist,setChecklist]=useState<boolean[]>([false,false,false,false,false]);
+ const [inventoryQty,setInventoryQty]=useState<Record<string,string>>({});
+ const [masterModal,setMasterModal]=useState(false);
+ const [editingMaster,setEditingMaster]=useState<Row|null>(null);
+ const [masterName,setMasterName]=useState('');
+ const [masterPhone,setMasterPhone]=useState('');
+ const [masterPassword,setMasterPassword]=useState('');
+ const [masterRate,setMasterRate]=useState('6');
+ const [masterLevel,setMasterLevel]=useState('Профессионал');
+ const [scheduleMaster,setScheduleMaster]=useState<Row|null>(null);
+ const [scheduleDate,setScheduleDate]=useState(new Date().toISOString().slice(0,10));
+ const [scheduleStart,setScheduleStart]=useState('09:00');
+ const [scheduleEnd,setScheduleEnd]=useState('18:00');
+ const [noticeTitle,setNoticeTitle]=useState('');
+ const [noticeBody,setNoticeBody]=useState('');
  const nav=session?.role==='admin'?adminTabs:tabs;
- async function refresh(s=session) { if(!s)return; setRefreshing(true); try { setData(await loadWorkshopData(s));setActivity(await loadWorkshopActivity(s));if(s.role==='admin')setMasters(await loadMasters());setError(''); } catch(e:any) { setError(e.message||'Не удалось загрузить данные'); } finally {setRefreshing(false);} }
+ async function refresh(s=session) { if(!s)return; setRefreshing(true); try { setData(await loadWorkshopData(s));setActivity(await loadWorkshopActivity(s));if(s.role==='admin')setMasters(await loadMasters());else setMasterProfile(await loadWorkshopMaster(s.id));try{setNotifications(await loadWorkshopNotifications(s))}catch{setNotifications([])}setPendingCount((await getPendingActions()).length);setError(''); } catch(e:any) { setError(e.message||'Не удалось загрузить данные'); } finally {setRefreshing(false);} }
  useEffect(()=>{(async()=>{try{const raw=await SecureStore.getItemAsync('yd_workshop_session');if(raw){const s=JSON.parse(raw) as WorkshopSession;setSession(s);await refresh(s)}}catch{}})()},[]);
+ useEffect(()=>{const unsub=NetInfo.addEventListener(st=>{const online=Boolean(st.isConnected);setIsOnline(online);if(online&&session)void flushPendingActions().then(r=>{setPendingCount(r.pending);if(r.synced)void refresh(session)}).catch(()=>{})});return()=>unsub()},[session?.id,session?.role]);
  useEffect(()=>{if(!session)return;let alive=true;let stop:(()=>void)|undefined;subscribeWorkshopChanges(()=>{if(alive)void refresh(session)}).then(fn=>{stop=fn;if(!alive)fn()}).catch(e=>setError(e.message||'Не удалось подключить обновления'));return()=>{alive=false;stop?.()}},[session?.id,session?.role]);
  async function login(){setBusy(true);setError('');try{const s=await workshopLogin(phone,password,mode);await SecureStore.setItemAsync('yd_workshop_session',JSON.stringify(s));setSession(s);setPassword('');setTab('shift');await refresh(s)}catch(e:any){setError(e.message||'Ошибка входа')}finally{setBusy(false)}}
  async function logout(){await SecureStore.deleteItemAsync('yd_workshop_session');setSession(null);setData(null);setTab('shift')}
@@ -37,14 +62,16 @@ export default function WorkshopHome() {
    const stops=todayOrders.map(o=>String(o.address||'').trim()).filter(Boolean);
    if(!stops.length){Alert.alert('Нет адресов','В заказах на сегодня не заполнены адреса.');return;}
    const destination=stops[stops.length-1];
+   let origin='';try{const perm=await Location.requestForegroundPermissionsAsync();if(perm.granted){const pos=await Location.getCurrentPositionAsync({accuracy:Location.Accuracy.Balanced});origin='&origin='+pos.coords.latitude+','+pos.coords.longitude}}catch{}
    const waypoints=stops.slice(0,-1).join('|');
-   const url='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(destination)+(waypoints?'&waypoints='+encodeURIComponent(waypoints):'')+'&travelmode=driving';
+   const url='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(destination)+(waypoints?'&waypoints='+encodeURIComponent(waypoints):'')+'&travelmode=driving'+origin;
    try{await Linking.openURL(url)}catch{Alert.alert('Навигация недоступна','Не удалось открыть маршрут в картах.')}
  }
  async function openRoute(o:Row) {
    const address=String(o.address||'').trim();
    if(!address){Alert.alert('Нет адреса','В заказе не указан адрес.');return;}
-   const url='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(address);
+   let origin='';try{const perm=await Location.requestForegroundPermissionsAsync();if(perm.granted){const pos=await Location.getCurrentPositionAsync({accuracy:Location.Accuracy.Balanced});origin='&origin='+pos.coords.latitude+','+pos.coords.longitude}}catch{}
+   const url='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(address)+origin;
    try{await Linking.openURL(url)}catch{Alert.alert('Навигация недоступна','Не удалось открыть приложение карт.')}
  }
  async function addPhoto(o:Row, kind:'before'|'after'|'work'='work', source:'gallery'|'camera'='gallery') {
@@ -54,12 +81,14 @@ export default function WorkshopHome() {
    const picked=source==='camera'?await ImagePicker.launchCameraAsync({mediaTypes:['images'],quality:0.75}):await ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],quality:0.75});
    if(picked.canceled||!picked.assets[0])return;
    setBusy(true);
-   try{await uploadOrderPhoto(session,o,picked.assets[0].uri,kind);await refresh();Alert.alert('Готово',kind==='before'?'Фото «до» добавлено.':kind==='after'?'Фото «после» добавлено.':'Фото добавлено в отчёт по заказу.')}
+   try{if(!isOnline){await savePendingAction({type:'photo',session,order:o,uri:picked.assets[0].uri,kind});setPendingCount((await getPendingActions()).length);Alert.alert('Сохранено офлайн','Фото загрузится после восстановления интернета.')}else{await uploadOrderPhoto(session,o,picked.assets[0].uri,kind);await refresh();Alert.alert('Готово',kind==='before'?'Фото «до» добавлено.':kind==='after'?'Фото «после» добавлено.':'Фото добавлено в отчёт по заказу.')}}
    catch(e:any){setError(e.message||'Не удалось загрузить фото')}
    finally{setBusy(false)}
  }
  const completed=orders.filter(o=>o.status==='Завершена');
- const earned=completed.reduce((a,o)=>a+Number(o.price||0),0);
+ const completedGross=completed.reduce((a,o)=>a+Number(o.price||0),0);
+ const rate=Number(masterProfile?.surcharge??6);
+ const earned=session?.role==='master'?completedGross*(Number.isFinite(rate)?rate:6)/100:completedGross;
  const title=nav.find(x=>x.id===tab)?.label||'Мастерская';
  const Card=({children,style}:any)=><View style={[styles.card,style]}>{children}</View>;
  const Metric=({label,value}:any)=><View style={styles.metric}><Text style={styles.metricLabel}>{label}</Text><Text style={styles.metricValue}>{value}</Text></View>;
@@ -69,7 +98,7 @@ export default function WorkshopHome() {
    const idx=ORDER_LIFECYCLE.indexOf(current as any);
    const next=ORDER_LIFECYCLE[Math.min(idx<0?0:idx+1,ORDER_LIFECYCLE.length-1)];
    if(next===current)return;
-   try{await updateOrderStatus(String(o.id),next);await recordOrderEvent(session,o,next);await refresh();}
+   try{if(!isOnline){await savePendingAction({type:'order_status',orderId:String(o.id),status:next,session,order:o});setPendingCount((await getPendingActions()).length);Alert.alert('Сохранено офлайн','Статус синхронизируется при подключении.');return;}await updateOrderStatus(String(o.id),next);await recordOrderEvent(session,o,next);await refresh();}
    catch(e:any){setError(e.message||'Не удалось изменить этап заказа');}
  }
  function OrderCard({o}:{o:Row}) {
