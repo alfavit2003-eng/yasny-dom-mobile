@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <rect width="1024" height="1024" rx="230" fill="#176B50"/>
-  <path d="M206 484 512 224l306 260" fill="none" stroke="#FFFFFF" stroke-width="76" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M294 451v326a42 42 0 0 0 42 42h352a42 42 0 0 0 42-42V451" fill="#FFFFFF"/>
-  <path d="M512 532l18 42 45 4-34 30 10 44-39-23-39 23 10-44-34-30 45-4z" fill="#176B50"/>
-  <path d="M512 532l18 42 45 4-34 30 10 44-39-23-39 23 10-44-34-30 45-4z" fill="none" stroke="#176B50" stroke-width="5" stroke-linejoin="round"/>
-  <path d="M455 819v-119a57 57 0 0 1 114 0v119" fill="#176B50"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#F4F7F4"/>
+  <g fill="none" stroke="#173B31" stroke-width="17" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M126 184 256 78 386 184"/>
+    <path d="M145 178V388"/>
+    <path d="M367 178V388"/>
+  </g>
+  <text x="256" y="302" text-anchor="middle" fill="#173B31" font-family="Arial,sans-serif" font-size="76" font-weight="800" letter-spacing="-5">Я Д</text>
+  <path d="M190 352H322" stroke="#79A58D" stroke-width="6" stroke-linecap="round"/>
 </svg>
