@@ -3,11 +3,11 @@ import { ActivityIndicator, Alert, Linking, Pressable, RefreshControl, ScrollVie
 import * as ImagePicker from 'expo-image-picker';
 import * as SecureStore from 'expo-secure-store';
 import { workshopLogin, type WorkshopRole, type WorkshopSession } from '../lib/auth';
-import { loadWorkshopData, updateOrderStatus, startShift, endShift, uploadOrderPhoto, type Row } from '../lib/data';
+import { loadWorkshopData, updateOrderStatus, startShift, endShift, uploadOrderPhoto, loadMasters, assignOrder, saveWorkshopOperation, type Row } from '../lib/data';
 
 const C = { bg:'#0B1530', panel:'#142440', panel2:'#192D4E', line:'#2A4268', text:'#F5F7FF', muted:'#AEBBD4', red:'#E83F54', blue:'#2F80ED', green:'#43C59E' };
 const tabs = [{id:'shift',label:'Смена',icon:'◷'},{id:'orders',label:'Заказы',icon:'▤'},{id:'route',label:'Маршрут',icon:'⌖'},{id:'kit',label:'Кейс',icon:'▣'},{id:'money',label:'Деньги',icon:'₽'},{id:'profile',label:'Профиль',icon:'●'}];
-const adminTabs = [{id:'shift',label:'Смены',icon:'◷'},{id:'orders',label:'Все заказы',icon:'▤'},{id:'money',label:'Выплаты',icon:'₽'},{id:'profile',label:'Профиль',icon:'●'}];
+const adminTabs = [{id:'shift',label:'Смены',icon:'◷'},{id:'orders',label:'Все заказы',icon:'▤'},{id:'masters',label:'Мастера',icon:'♙'},{id:'money',label:'Выплаты',icon:'₽'},{id:'profile',label:'Профиль',icon:'●'}];
 const money = (v:any) => new Intl.NumberFormat('ru-RU',{style:'currency',currency:'BYN',maximumFractionDigits:0}).format(Number(v)||0);
 
 export default function WorkshopHome() {
@@ -19,9 +19,9 @@ export default function WorkshopHome() {
  const [tab,setTab]=useState('shift');
  const [data,setData]=useState<{orders:Row[];shifts:Row[];ops:Row[];photos:Row[];inventory:Row[]}|null>(null);
  const [error,setError]=useState('');
- const [refreshing,setRefreshing]=useState(false);
+ const [refreshing,setRefreshing]=useState(false);\n const [masters,setMasters]=useState<Row[]>([]);
  const nav=session?.role==='admin'?adminTabs:tabs;
- async function refresh(s=session) { if(!s)return; setRefreshing(true); try { setData(await loadWorkshopData(s));setError(''); } catch(e:any) { setError(e.message||'Не удалось загрузить данные'); } finally {setRefreshing(false);} }
+ async function refresh(s=session) { if(!s)return; setRefreshing(true); try { setData(await loadWorkshopData(s));if(s.role==='admin')setMasters(await loadMasters());setError(''); } catch(e:any) { setError(e.message||'Не удалось загрузить данные'); } finally {setRefreshing(false);} }
  useEffect(()=>{(async()=>{try{const raw=await SecureStore.getItemAsync('yd_workshop_session');if(raw){const s=JSON.parse(raw) as WorkshopSession;setSession(s);await refresh(s)}}catch{}})()},[]);
  async function login(){setBusy(true);setError('');try{const s=await workshopLogin(phone,password,mode);await SecureStore.setItemAsync('yd_workshop_session',JSON.stringify(s));setSession(s);setPassword('');setTab('shift');await refresh(s)}catch(e:any){setError(e.message||'Ошибка входа')}finally{setBusy(false)}}
  async function logout(){await SecureStore.deleteItemAsync('yd_workshop_session');setSession(null);setData(null);setTab('shift')}
@@ -61,7 +61,7 @@ export default function WorkshopHome() {
  {tab==='orders'?<><Text style={styles.section}>Список заказов · {orders.length}</Text>{orders.map(o=><OrderCard key={o.id} o={o}/>)}</>:null}
  {tab==='route'?<><Card><Text style={styles.cardTitle}>Маршрут на сегодня</Text><Text style={styles.body}>Откройте адрес любого заказа в картах. Порядок ниже — по времени начала работ.</Text></Card>{todayOrders.slice().sort((a,b)=>String(a.time||'').localeCompare(String(b.time||''))).map(o=><OrderCard key={o.id} o={o}/>)}</>:null}
  {tab==='kit'?<><Card><Text style={styles.cardTitle}>Кейс и инвентарь</Text><Text style={styles.body}>Позиции учёта: {data?.inventory.length||0}</Text></Card>{(data?.inventory||[]).map(x=><Card key={x.id}><Text style={styles.body}>{x.name||x.title||'Материал'} · {x.quantity??x.qty??0} {x.unit||'шт.'}</Text></Card>)}</>:null}
- {tab==='money'?<><View style={styles.metrics}><Metric label="Начислено по выполненным" value={money(earned)}/><Metric label="Запросов выплат" value={data?.ops.filter(x=>x.kind==='payout').length||0}/></View>{(data?.ops||[]).filter(x=>x.kind==='payout').map(x=><Card key={x.code}><Text style={styles.cardTitle}>Выплата · {x.status}</Text><Text style={styles.body}>{JSON.stringify(x.payload)}</Text></Card>)}</>:null}
+ {tab==='masters'&&session?.role==='admin'?<><Text style={styles.section}>Команда · {masters.length}</Text>{masters.map(m=><Card key={m.id}><Text style={styles.cardTitle}>{m.name||'Мастер'}</Text><Text style={styles.muted}>{m.phone||''} · {m.active===false?'Неактивен':'Активен'}</Text><Text style={styles.body}>Рейтинг: {m.rating??'—'} · Уровень: {m.level||'—'}</Text></Card>)}</>:null}\n {tab==='money'?<><View style={styles.metrics}><Metric label="Начислено по выполненным" value={money(earned)}/><Metric label="Запросов выплат" value={data?.ops.filter(x=>x.kind==='payout').length||0}/></View>{(data?.ops||[]).filter(x=>x.kind==='payout').map(x=><Card key={x.code}><Text style={styles.cardTitle}>Выплата · {x.status}</Text><Text style={styles.body}>{JSON.stringify(x.payload)}</Text></Card>)}</>:null}
  {tab==='profile'?<Card><Text style={styles.cardTitle}>{session.name}</Text><Text style={styles.body}>{session.phone}</Text><Text style={styles.muted}>{session.role==='admin'?'Администратор':'Мастер'}</Text><Pressable style={styles.action} onPress={logout}><Text style={styles.actionText}>Выйти из аккаунта</Text></Pressable></Card>:null}
  </ScrollView><View style={styles.nav}>{nav.map(x=><Pressable key={x.id} onPress={()=>setTab(x.id)} style={[styles.navBtn,tab===x.id&&styles.navActive]}><Text style={[styles.navIcon,tab===x.id&&{color:C.red}]}>{x.icon}</Text><Text style={[styles.navLabel,tab===x.id&&{color:C.text}]}>{x.label}</Text></Pressable>)}</View></View>;
 }
