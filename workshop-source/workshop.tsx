@@ -1,5 +1,5 @@
-import { useRef } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 
 const SITE_URL = 'https://yasny-dom.onrender.com/';
@@ -26,6 +26,11 @@ const WORKSHOP_BOOT = `
       var shell=document.getElementById('msShell');
       if(login)login.style.display='grid';
       if(shell)shell.classList.remove('show');
+      // Signal native shell only after the standalone workshop login is present.
+      if(document.getElementById('msApp') && login && !window.__ydWorkshopReadySent){
+        window.__ydWorkshopReadySent=true;
+        try{window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify({type:'YD_WORKSHOP_READY'}));}catch(e){}
+      }
       return true;
     }catch(e){
       window.__ydWorkshopBootError=String(e && (e.stack||e.message) || e);
@@ -41,12 +46,13 @@ true;
 
 export default function WorkshopApp() {
   const web = useRef<WebView>(null);
+  const [workshopReady, setWorkshopReady] = useState(false);
   return (
     <View style={styles.root}>
       <WebView
         ref={web}
         source={{ uri: SITE_URL }}
-        style={styles.web}
+        style={[styles.web, { opacity: workshopReady ? 1 : 0 }]}
         originWhitelist={['https://*']}
         javaScriptEnabled
         domStorageEnabled
@@ -57,15 +63,32 @@ export default function WorkshopApp() {
         userAgent="Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36 YasnyDomAndroidApp/1 YasnyDomWorkshopApp/1"
         injectedJavaScriptBeforeContentLoaded={WORKSHOP_BOOT}
         injectedJavaScript={WORKSHOP_BOOT}
+        onMessage={(event) => {
+          try {
+            const message = JSON.parse(String(event.nativeEvent.data || '{}'));
+            if (message?.type === 'YD_WORKSHOP_READY') setWorkshopReady(true);
+          } catch {}
+        }}
         onLoadEnd={() => web.current?.injectJavaScript(WORKSHOP_BOOT)}
         pullToRefreshEnabled
         allowsBackForwardNavigationGestures={false}
       />
+      {!workshopReady && (
+        <View pointerEvents="none" style={styles.startup}>
+          <Text style={styles.startupTitle}>Ясный Дом</Text>
+          <Text style={styles.startupSubtitle}>Мастерская</Text>
+          <Text style={styles.startupHint}>Загрузка рабочего пространства…</Text>
+        </View>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#10251a' },
-  web: { flex: 1, backgroundColor: '#10251a' },
+  web: { flex: 1, backgroundColor: '#0B1530' },
+  startup: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0B1530' },
+  startupTitle: { color: '#F5F7FF', fontSize: 28, fontWeight: '800' },
+  startupSubtitle: { color: '#8FB8F2', fontSize: 20, fontWeight: '700', marginTop: 6 },
+  startupHint: { color: '#AEBBD4', fontSize: 13, marginTop: 22 },
 });
