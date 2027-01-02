@@ -244,6 +244,11 @@ const HIDE_NATIVE_DOWNLOAD = `
         'body.yd-native-app #page-booking label:has(input[type=checkbox]) *{text-shadow:none!important}',
         'body.yd-native-app #page-booking label:has(input[type=checkbox]){background-color:#fff!important}',
         'body.yd-native-app #page-booking label:has(input[type=checkbox]:checked){background-color:#f1faf3!important}',
+        'body.yd-native-app .topbar{margin-top:10px!important;margin-bottom:0!important}',
+        'body.yd-native-app .subhead-bar{margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important;line-height:0!important}',
+        'body.yd-native-app .subhead{margin-top:0!important;margin-bottom:0!important;transform:none!important}',
+        'body.yd-native-app .topbar+.subhead-bar{margin-top:0!important;padding-top:0!important}',
+        'body.yd-native-app .subhead-bar .subhead{margin-top:0!important}',
       ].join('');
       if(style.textContent!==css+extraCss) style.textContent=css+extraCss;
       function setupNativeAuthGate(){
