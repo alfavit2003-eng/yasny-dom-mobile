@@ -161,7 +161,7 @@ export async function recordInventoryMovement(session: WorkshopSession, item: Ro
 
 export async function loadWorkshopActivity(session: WorkshopSession) {
   let query = supabase.from('yd_ops').select('*')
-    .in('kind', ['order_event', 'inventory_movement', 'payout'])
+    .in('kind', ['order_event', 'inventory_movement', 'payout', 'order_comment', 'order_checklist', 'arrival'])
     .order('updated_at', { ascending: false }).limit(300);
   if (session.role !== 'admin') query = query.eq('master_id', session.id);
   const { data, error } = await query;
@@ -322,4 +322,12 @@ export async function loadWorkshopMaster(id: string) {
   const { data, error } = await supabase.from('yd_masters').select('*').eq('id', id).maybeSingle();
   if (error) throw error;
   return data || null;
+}
+
+export async function cacheWorkshopSnapshot(session: WorkshopSession, data: Row) {
+  await AsyncStorage.setItem('yd_workshop_cache_' + session.id, JSON.stringify(data));
+}
+export async function loadCachedWorkshopSnapshot(session: WorkshopSession) {
+  const raw = await AsyncStorage.getItem('yd_workshop_cache_' + session.id);
+  return raw ? JSON.parse(raw) as Row : null;
 }
