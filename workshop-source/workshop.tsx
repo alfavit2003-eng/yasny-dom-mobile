@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { useRef } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 
 const SITE_URL = 'https://yasny-dom.onrender.com/';
@@ -25,7 +25,6 @@ true;
 
 export default function WorkshopApp() {
   const web = useRef<WebView>(null);
-  const [loading, setLoading] = useState(true);
   return (
     <View style={styles.root}>
       <WebView
@@ -42,16 +41,10 @@ export default function WorkshopApp() {
         userAgent="Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36 YasnyDomAndroidApp/1 YasnyDomWorkshopApp/1"
         injectedJavaScriptBeforeContentLoaded="document.documentElement.classList.add('yd-apk-app');true;"
         injectedJavaScript={WORKSHOP_BOOT}
-        onLoadEnd={() => {
-          setLoading(false);
-          web.current?.injectJavaScript(WORKSHOP_BOOT);
-        }}
-        onError={() => setLoading(false)}
-        onHttpError={() => setLoading(false)}
+        onLoadEnd={() => web.current?.injectJavaScript(WORKSHOP_BOOT)}
         pullToRefreshEnabled
         allowsBackForwardNavigationGestures={false}
       />
-      {loading ? <View pointerEvents="none" style={styles.loading}><ActivityIndicator color="#a8d58a" /></View> : null}
     </View>
   );
 }
@@ -59,5 +52,4 @@ export default function WorkshopApp() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#10251a' },
   web: { flex: 1, backgroundColor: '#10251a' },
-  loading: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: '#10251a' },
 });
