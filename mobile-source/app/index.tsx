@@ -75,7 +75,7 @@ const HIDE_NATIVE_DOWNLOAD = `
       var css = [
         '#ydAndroidDownload,#ydInstallOverlay,#ydLaunch{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}',
         'body.yd-native-app .topbar{position:sticky!important;top:0!important;z-index:100!important;display:grid!important;grid-template-columns:46px minmax(0,1fr) auto!important;gap:8px!important;align-items:center!important;width:calc(100% - 16px)!important;box-sizing:border-box!important;margin:8px!important;padding:10px 12px!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:26px!important;background:linear-gradient(115deg,#102b27 0%,#174b3c 52%,#203b36 100%)!important;box-shadow:0 10px 28px rgba(13,49,38,.24),inset 0 1px 0 rgba(255,255,255,.14)!important}',
-        'body.yd-native-app .avatar-btn{width:44px!important;height:44px!important;margin:0!important;border:2px solid rgba(220,255,198,.9)!important;border-radius:50%!important;box-shadow:0 4px 14px rgba(0,0,0,.2)!important}',
+        'body.yd-native-app .avatar-btn{width:36px!important;height:36px!important;margin:0!important;border:2px solid rgba(220,255,198,.9)!important;border-radius:50%!important;box-shadow:0 4px 14px rgba(0,0,0,.2)!important}',
         'body.yd-native-app .addrbtn{min-width:0!important;min-height:42px!important;display:flex!important;gap:7px!important;align-items:center!important;justify-content:flex-start!important;box-sizing:border-box!important;padding:8px 11px!important;border:1px solid rgba(255,255,255,.17)!important;border-radius:999px!important;background:rgba(255,255,255,.11)!important;color:#fff!important;font-size:13px!important;font-weight:750!important}',
         'body.yd-native-app .addrbtn .ic{width:17px!important;height:17px!important;flex:0 0 17px!important;color:#d7ff9a!important}',
         'body.yd-native-app .addrbtn .txt{min-width:0!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}',
@@ -84,7 +84,7 @@ const HIDE_NATIVE_DOWNLOAD = `
         'body.yd-native-app .points-copy{display:flex!important;flex-direction:column!important;line-height:1.05!important}',
         'body.yd-native-app .points-copy b{font-size:15px!important}',
         'body.yd-native-app .points-copy small{font-size:9px!important;letter-spacing:.02em!important}',
-        '@media(max-width:380px){body.yd-native-app .topbar{grid-template-columns:40px minmax(0,1fr) auto!important;gap:5px!important;padding:8px!important}body.yd-native-app .avatar-btn{width:40px!important;height:40px!important}body.yd-native-app .addrbtn{gap:4px!important;padding:7px 7px!important;font-size:11px!important}body.yd-native-app .points-pill{gap:4px!important;padding:6px 7px!important}}',
+        '@media(max-width:380px){body.yd-native-app .topbar{grid-template-columns:40px minmax(0,1fr) auto!important;gap:5px!important;padding:8px!important}body.yd-native-app .avatar-btn{width:34px!important;height:34px!important}body.yd-native-app .addrbtn{gap:4px!important;padding:7px 7px!important;font-size:11px!important}body.yd-native-app .points-pill{gap:4px!important;padding:6px 7px!important}}',
         'body.yd-native-app .wrap{width:100%!important;max-width:none!important;margin:0!important;padding:8px 10px calc(92px + env(safe-area-inset-bottom))!important}',
         'body.yd-native-app #page-home>.nybanner{margin:4px 0 10px!important;border-radius:18px!important}',
         'body.yd-native-app #page-home>.hero{position:relative!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;margin:0 0 12px!important;padding:clamp(20px,5vw,28px)!important;min-height:0!important;border-radius:28px!important;background:radial-gradient(ellipse at 92% 8%,rgba(215,255,114,.22),transparent 36%),radial-gradient(ellipse at 0% 100%,rgba(94,211,177,.18),transparent 42%),linear-gradient(145deg,#0b201d 0%,#124637 54%,#1d6a50 100%)!important;box-shadow:0 18px 42px rgba(8,45,34,.2)!important}',
@@ -146,6 +146,7 @@ const HIDE_NATIVE_DOWNLOAD = `
       if(!style){style=document.createElement('style');style.id='yd-native-app-style';(document.head||document.documentElement).appendChild(style);}
       var extraCss = [
         'body.yd-native-auth-locked .topbar,body.yd-native-auth-locked .subhead-bar,body.yd-native-auth-locked .bottom-nav,body.yd-native-auth-locked .bnav{display:none!important}',
+        'body.yd-native-auth-locked nav#bnav,body.yd-native-auth-locked #bnav,body.yd-native-auth-locked .mobile-nav,body.yd-native-auth-locked .mobile-bottom-nav,body.yd-native-auth-locked .bottom-menu,body.yd-native-auth-locked .bottom-bar,body.yd-native-auth-locked .app-bottom-nav,body.yd-native-auth-locked [class*="bottom-nav"],body.yd-native-auth-locked [class*="bottom-menu"],body.yd-native-auth-locked [class*="tabbar"],body.yd-native-account-page nav#bnav,body.yd-native-account-page #bnav,body.yd-native-account-page .mobile-nav,body.yd-native-account-page .mobile-bottom-nav,body.yd-native-account-page .bottom-menu,body.yd-native-account-page .bottom-bar,body.yd-native-account-page .app-bottom-nav,body.yd-native-account-page [class*="bottom-nav"],body.yd-native-account-page [class*="bottom-menu"],body.yd-native-account-page [class*="tabbar"]{display:none!important;visibility:hidden!important;pointer-events:none!important;height:0!important;min-height:0!important}',
         'body.yd-native-app #ydTelegramAcc,body.yd-native-app #ydTgSetBox{display:none!important;visibility:hidden!important;height:0!important;margin:0!important;padding:0!important;border:0!important}',
         'body.yd-native-app #settingsModal .modalhead{display:flex!important;align-items:center!important;gap:12px!important}',
         'body.yd-native-app #settingsModal .modalhead h3{display:flex!important;align-items:center!important;gap:10px!important;line-height:1.15!important;margin:0!important}',
@@ -298,7 +299,7 @@ const HIDE_NATIVE_DOWNLOAD = `
         'body.yd-native-app #page-booking label:has(input[type=checkbox]:checked){background-color:#f1faf3!important}',
         'body.yd-native-app .avatar-btn{position:relative!important;width:52px!important;height:52px!important;min-width:52px!important;max-width:52px!important;flex:0 0 52px!important;padding:3px!important;border:1px solid rgba(255,255,255,.9)!important;border-radius:50%!important;background:linear-gradient(145deg,#d9f6a0 0%,#8bcf9b 42%,#247653 100%)!important;box-shadow:0 5px 16px rgba(30,111,70,.24),inset 0 1px 3px rgba(255,255,255,.9)!important}',
         'body.yd-native-app .avatar-btn #headerAvatar{width:100%!important;height:100%!important;display:grid!important;place-items:center!important;border:2px solid rgba(255,255,255,.88)!important;border-radius:50%!important;background:linear-gradient(145deg,#f5ffd9,#b9ed9c 55%,#76c88c)!important;color:#14543a!important;font-size:23px!important;font-weight:950!important;letter-spacing:-.06em!important;text-shadow:0 1px 0 rgba(255,255,255,.55)!important;box-shadow:inset 0 2px 5px rgba(255,255,255,.75),0 2px 7px rgba(20,75,47,.15)!important}',
-         'body.yd-native-app .avatar-btn{position:relative!important;width:42px!important;height:42px!important;min-width:42px!important;max-width:42px!important;min-height:42px!important;max-height:42px!important;flex:0 0 42px!important;padding:0!important;margin-top:3px!important;aspect-ratio:1/1!important;border-radius:50%!important;clip-path:circle(50%)!important;overflow:hidden!important}',
+         'body.yd-native-app .avatar-btn{position:relative!important;width:36px!important;height:36px!important;min-width:36px!important;max-width:36px!important;min-height:36px!important;max-height:36px!important;flex:0 0 36px!important;padding:0!important;margin-top:3px!important;aspect-ratio:1/1!important;border-radius:50%!important;clip-path:circle(50%)!important;overflow:hidden!important}',
          'body.yd-native-app .avatar-btn:after{display:none!important;content:none!important}',
          'body.yd-native-app .avatar-btn #headerAvatar{width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;border-radius:50%!important;transform:translateY(1px)!important}',
         'body.yd-native-app #page-account .accountAuthInline{display:none!important;visibility:hidden!important;pointer-events:none!important}',
@@ -427,26 +428,7 @@ const HIDE_NATIVE_DOWNLOAD = `
           }
         });
         var modal=document.getElementById('installModal');if(modal){modal.style.setProperty('display','none','important');modal.setAttribute('aria-hidden','true');}
-        // Hide only the obsolete account menu, identified by its title and its four legacy actions.
-        var headings=Array.prototype.slice.call(document.querySelectorAll('h1,h2,h3,h4,[role="heading"],.title'));
-        headings.forEach(function(h){
-          var title=(h.innerText||h.textContent||'').replace(/\\s+/g,' ').trim().toLowerCase();
-          if(title!=='личный кабинет') return;
-          var box=h;
-          for(var level=0;level<5&&box&&box!==document.body;level++,box=box.parentElement){
-            var txt=(box.innerText||box.textContent||'').replace(/\\s+/g,' ').trim().toLowerCase();
-            var hasSettings=/(^|\\b)настройки(\\b|$)/.test(txt);
-            var hasGifts=/(^|\\b)подарки(\\b|$)/.test(txt);
-            var hasExit=/(^|\\b)выйти(\\b|$)/.test(txt);
-            var hasWorkshop=/(^|\\b)мастерская(\\b|$)/.test(txt);
-            if(box.querySelector&&box.querySelector('#msApp')) continue;
-            if(hasSettings&&hasGifts&&hasExit&&hasWorkshop){
-              box.style.setProperty('display','none','important');
-              box.setAttribute('aria-hidden','true');
-              break;
-            }
-          }
-        });
+        // Preserve the real client panel; legacy labels must not hide its ancestor.
       }
       hideNativeOnly();
       setupNativeAuthGate();
